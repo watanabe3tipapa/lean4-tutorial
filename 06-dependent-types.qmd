@@ -1,0 +1,234 @@
+---
+title: "依存型の世界"
+description: "Fin・Vector・依存関数を通して、型が値に依存する仕組みを直感的に理解します。"
+---
+
+Lean 4 の最大の特徴は**依存型**です。
+この章では、「型が値に依存する」とはどういうことかを、
+具体的な例を通して見ていきます。
+
+## なぜ依存型が必要か {#sec-why-dependent}
+
+通常の型システムでは、`List α` は「`α` のリスト」という型ですが、
+長さについては何も保証しません。
+
+```lean
+def xs : List Nat := [1, 2, 3]
+#check xs.length   -- xs.length : Nat
+```
+
+`xs.length` は実行時に初めて分かる値です。
+「空でないリストの先頭が欲しい」というとき、リストが空かもしれないので
+`Option` を返す必要があります。
+
+```lean
+def head? (xs : List α) : Option α :=
+  match xs with
+  | [] => none
+  | x :: _ => some x
+```
+
+依存型を使うと、「長さが 1 以上のリスト」という型を作れ、
+空リストを渡せないようにできます。これが依存型の出発点です。
+
+## `Fin`：範囲が制限された自然数 {#sec-fin}
+
+`Fin n` は「`n` 未満の自然数」を表す型です。
+
+```lean
+#check (3 : Fin 5)          -- 3 : Fin 5
+#check (⟨3, by decide⟩ : Fin 5)  -- ⟨3, ⋯⟩ : Fin 5（同じものを明示的に書いた形）
+```
+
+`Fin 5` の値は `0, 1, 2, 3, 4` のどれかです。
+`5` は `Fin 5` の値にはなれません。
+値が範囲内であることは、型を作る時点で検査されます。
+
+```lean
+def firstElement (v : Vector Nat 3) : Nat :=
+  v[0]
+```
+
+`v[0]` の `0` は `Fin 3` として扱われます。
+「3 要素のベクトルの添字は 0, 1, 2 のどれか」という制約が、
+型に埋め込まれているわけです。
+
+## `Vector`：長さ付きのリスト {#sec-vector}
+
+`Vector α n` は「長さが `n` の `α` の列」です。
+
+```lean
+def v : Vector Nat 3 := #v[1, 2, 3]
+
+#check v              -- v : Vector Nat 3
+#check v.head         -- v.head : Nat
+#check v.tail         -- v.tail : Vector Nat (3 - 1)
+```
+
+`#v[...]` はベクトルリテラルです。
+`v.head` が使えるのは、`v` の長さが 3（つまり 1 以上）だと
+型から分かっているからです。`Option` に包む必要はありません。
+`v.tail` の長さは `3 - 1` と表示されますが、これは `2` と同じ長さを表します。
+
+長さが違えば型も違います。
+
+```lean
+def v2 : Vector Nat 0 := #v[]
+def v3 : Vector Nat 2 := #v[10, 20]
+
+-- これは型エラーになる
+-- def bad : Vector Nat 3 := #v[1, 2]
+```
+
+`#v[1, 2]` は `Vector Nat 2` であり、`Vector Nat 3` ではないので、
+コンパイル時に弾かれます。
+
+::: {.callout-important}
+## 長さの不一致はコンパイルエラー
+
+依存型の威力は、「実行時エラーになりうる操作」を
+コンパイル時に不可能にできることです。
+長さの違うベクトルを連結するときも、結果の長さは型で決まります。
+:::
+
+## 依存関数 {#sec-dependent-function}
+
+引数の値によって戻り値の型が変わる関数を**依存関数**と呼びます。
+
+```lean
+def zeros (n : Nat) : Vector Nat n :=
+  Vector.replicate n 0
+
+#check zeros 3   -- zeros 3 : Vector Nat 3
+#check zeros 0   -- zeros 0 : Vector Nat 0
+```
+
+`zeros 3` の型は `Vector Nat 3`、`zeros 0` の型は `Vector Nat 0` です。
+引数の値が変わると、戻り値の型も変わります。
+
+型シグネチャをよく見ると、戻り値の型に引数 `n` が現れています。
+
+```lean
+#check (fun (n : Nat) => Vector.replicate n true)
+-- fun n => Vector.replicate n true : (n : Nat) → Vector Bool n
+```
+
+`(n : Nat) → Vector Nat n` は「各 `n` に対して、長さ `n` のベクトルを返す」
+という依存関数型です。
+
+## `if` によって型が変わる例 {#sec-dependent-if}
+
+依存型は、条件分岐の結果にも現れます。
+
+```lean
+def natOrStringThree (b : Bool) : if b then Nat else String :=
+  match b with
+  | true => (3 : Nat)
+  | false => "three"
+
+#eval natOrStringThree true    -- 3
+#eval natOrStringThree false   -- "three"
+```
+
+`b` が `true` なら戻り値の型は `Nat`、`false` なら `String` になります。
+「型が値に依存する」ことが、はっきり見て取れます。
+
+## 依存ペア（シグマ型） {#sec-sigma}
+
+「長さ `n` と、その長さのベクトル」をひとまとめにした型は、
+**シグマ型** `Sigma` で表せます。
+
+```lean
+def samples : List (Sigma fun n => Vector Nat n) :=
+  [⟨0, #v[]⟩, ⟨2, #v[1, 2]⟩, ⟨3, #v[4, 5, 6]⟩]
+
+#eval samples.length   -- 3
+```
+
+`⟨n, v⟩` の `n` と `v` は、2番目の要素の型が `n` に依存する関係になっています。
+「存在する `n` について、長さ `n` のベクトルが存在する」という
+`∃` のデータ版だと考えると分かりやすいでしょう。
+
+## 依存型の考え方 {#sec-dependent-idea}
+
+依存型の本質は、**値の情報を型に持ち上げる**ことです。
+
+| 通常の型 | 依存型 |
+|----------|--------|
+| `List α` | `Vector α n`（長さを型に持つ） |
+| `Nat` | `Fin n`（上限を型に持つ） |
+| `Option α` を返す | 長さ条件を型で保証する |
+| 実行時に検査 | コンパイル時に検査 |
+
+これにより、「この関数は必ず長さ `n` のベクトルを返す」といった
+保証を、コメントではなく**型**として書けるようになります。
+
+::: {.callout-note}
+## 難しそうに見えたら
+
+最初は `Fin` と `Vector` の型が読めれば十分です。
+「型の中に値が入っている」という感覚がつかめたら、
+次の章の「命題と証明」に進みましょう。
+:::
+
+## 演習 {#sec-exercise-06}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+`#check (2 : Fin 4)` と `#check (4 : Fin 4)` を試し、
+後者がなぜエラーになるか説明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+#check (2 : Fin 4)   -- 2 : Fin 4
+-- #check (4 : Fin 4)  -- エラー：4 は 4 未満ではない
+```
+
+`Fin 4` は `0, 1, 2, 3` のどれかしか値になれません。
+`4` は範囲外なので型エラーになります。
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`zeros 5` の型を `#check` で確認してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+#check zeros 5   -- zeros 5 : Vector Nat 5
+```
+
+引数の `5` が戻り値の型に反映されています。
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 3
+
+`Vector Bool 2` の値を作り、その型を確認してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+def flags : Vector Bool 2 := #v[true, false]
+#check flags   -- flags : Vector Bool 2
+```
+:::
+
+## まとめ {#sec-summary-06}
+
+- 依存型では、型が値に依存する。
+- `Fin n` は `n` 未満の自然数、`Vector α n` は長さ `n` のベクトル。
+- 依存関数は、引数の値によって戻り値の型が変わる。
+- シグマ型で「値と、その値に依存するデータ」をまとめられる。
+- 依存型は、実行時のエラーをコンパイル時のエラーに変える。
+
+次章では、依存型の考え方が「命題と証明」にどうつながるかを見ます。

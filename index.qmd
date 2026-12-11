@@ -1,0 +1,84 @@
+---
+title: "Lean 4 Tutorial"
+subtitle: "数学に明るくない方のための Lean 4 入門"
+page-layout: full
+number-sections: false
+toc: false
+format:
+  html:
+    css: styles/index.css
+---
+
+::: {.hero-section}
+# Lean 4 Tutorial
+
+**プログラミングと証明を、同じ言語で学ぶ。**
+
+Lean 4 は「プログラムを書くこと」と「数学的な証明を行うこと」を
+ひとつの言語で実現する、依存型理論に基づく言語です。
+このサイトでは、数学に明るくない方を対象に、考え方からタクティクまでを
+順を追って解説します。
+
+[はじめる](01-what-is-lean4.qmd){.btn .btn-primary .btn-lg}
+[GitHub](https://github.com/watanabe3tipapa/lean4-tutorial){.btn .btn-secondary .btn-lg}
+:::
+
+::: {.feature-grid}
+::: {.feature}
+### 📐 型と項
+
+Lean 4 の基礎となる「型」と「項」の概念を、日常のたとえで理解します。
+:::
+
+::: {.feature}
+### 🔗 依存型
+
+「型が値に依存する」という Lean 4 の核心機能を、身近な例から学びます。
+:::
+
+::: {.feature}
+### 🧩 タクティク
+
+`by` キーワードから始まる証明の手順書きを、ステップごとに体験します。
+:::
+:::
+
+## このサイトの使い方 {#sec-how-to-use}
+
+各章は「読む → 手元で動かす → 演習で確かめる」の順で進みます。
+コード例はすべてコピーして実行できる形で掲載しています。
+Lean 4 の環境構築がまだの方は、先に [インストールと準備](02-setup.qmd) を読んでください。
+
+::: {.callout-note}
+## 数学の予備知識は不要です
+
+このサイトは「数学の証明を書いたことがない人」を想定しています。
+必要な記号や言い回しは、出てきたときにその都度説明します。
+:::
+
+## 学習の流れ {#sec-learning-path}
+
+| パート | 章 | 内容 |
+|--------|----|------|
+| 入門編 | [Lean 4 とは](01-what-is-lean4.qmd) | 言語の概要と特徴 |
+| 入門編 | [インストールと準備](02-setup.qmd) | 環境構築と VS Code の設定 |
+| 基本構文 | [型と項](03-types-terms.qmd) | 型・項・型階層の基本 |
+| 基本構文 | [関数定義](04-functions.qmd) | `def`・パターンマッチ・再帰 |
+| 基本構文 | [構造体と帰納的型](05-structures.qmd) | `structure`・`inductive` |
+| 依存型 | [依存型の世界](06-dependent-types.qmd) | `Fin`・`Vector`・依存関数 |
+| 依存型 | [命題と証明](07-propositions.qmd) | `Prop`・論理結合子・証明項 |
+| タクティク | [基本タクティク](08-basic-tactics.qmd) | `exact`・`apply`・`intro` |
+| タクティク | [応用タクティク](09-advanced-tactics.qmd) | `rw`・`simp`・`induction` |
+| 実践 | [演習問題](10-exercises.qmd) | 章ごとの練習問題と解答 |
+| 実践 | [具体例集](11-examples.qmd) | 小さなプログラムと証明の実例 |
+| 応用編 | [言語分析の形式化](12-language-analysis.qmd) | 「〜がち」を型と定理で分析する |
+| 応用編 | [macOS での実行](13-macos-setup.qmd) | 形式化ファイルを手元でビルドする |
+| 応用編 | [Quarto Editor PE で書く](14-editor-integration.qmd) | 構文ハイライトとデスクトップ版の型チェック |
+
+## 動作環境 {#sec-requirements}
+
+- **閲覧**: モダンブラウザなら追加の準備は不要です。
+- **実行**: コードを手元で試すには Lean 4 と VS Code（Lean 4 拡張）が必要です。
+  詳しくは [インストールと準備](02-setup.qmd) を参照してください。
+- **エディター**: Quarto Editor PE のデスクトップ版でも、Lean 4 の構文ハイライトと型チェックを利用できます。
+  詳しくは [Quarto Editor PE で Lean 4 を書く](14-editor-integration.qmd) を参照してください。

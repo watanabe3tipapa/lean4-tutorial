@@ -1,0 +1,270 @@
+---
+title: "命題と証明"
+description: "Prop・論理結合子・証明項を通して「命題は型、証明は項」という対応を学びます。"
+---
+
+前章では、依存型によって「値の情報を型に持ち上げる」ことを見ました。
+この章では、その考え方が**命題と証明**にどうつながるかを学びます。
+
+## 命題は型である {#sec-prop-is-type}
+
+Lean 4 では、命題は `Prop` という型の項です。
+
+```lean
+#check (2 + 2 = 4)   -- 2 + 2 = 4 : Prop
+#check (10 < 3)      -- 10 < 3 : Prop
+#check True          -- True : Prop
+#check False         -- False : Prop
+```
+
+`2 + 2 = 4` は「命題」という種類の項で、その型は `Prop` です。
+そして、その命題が成り立つことを示す**証明**は、
+その命題を型とする**項**になります。
+
+```lean
+example : 2 + 2 = 4 := rfl
+```
+
+ここで `rfl` は「`2 + 2 = 4` という型を持つ項」です。
+これが「命題は型、証明は項」という対応（Curry–Howard 対応）です。
+
+| 論理の言葉 | Lean 4 での表現 |
+|------------|-----------------|
+| 命題 | `Prop` の項 |
+| 証明 | その命題を型とする項 |
+| 命題が成り立つ | その型の項が存在する |
+
+## 含意は関数 {#sec-implication}
+
+「`p` ならば `q`」という含意は、関数型 `p → q` で表されます。
+
+```lean
+example (p q : Prop) (h : p → q) (hp : p) : q :=
+  h hp
+```
+
+証明 `h : p → q` は「`p` の証明を受け取って `q` の証明を返す関数」です。
+`hp : p` を適用すれば `q` の証明が得られます。
+
+```lean
+example (p : Prop) : p → p :=
+  fun hp => hp
+```
+
+恒等関数 `fun hp => hp` が、そのまま「`p` ならば `p`」の証明になっています。
+
+## 論理積（かつ） {#sec-and}
+
+`p ∧ q`（`p` かつ `q`）は、`p` の証明と `q` の証明のペアです。
+
+```lean
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q :=
+  ⟨hp, hq⟩
+```
+
+`⟨hp, hq⟩` は `And.intro hp hq` の略記です。
+逆に、`p ∧ q` の証明から `p` や `q` を取り出せます。
+
+```lean
+example (p q : Prop) (h : p ∧ q) : p :=
+  h.left
+
+example (p q : Prop) (h : p ∧ q) : q :=
+  h.right
+```
+
+`h.left` と `h.1`、`h.right` と `h.2` は同じものを指します。
+
+## 論理和（または） {#sec-or}
+
+`p ∨ q`（`p` または `q`）は、どちらかの証明を持てば作れます。
+
+```lean
+example (p q : Prop) (hp : p) : p ∨ q :=
+  Or.inl hp
+
+example (p q : Prop) (hq : q) : p ∨ q :=
+  Or.inr hq
+```
+
+`p ∨ q` の証明から何かを導くには、両方の場合を扱います。
+
+```lean
+example (p q : Prop) (h : p ∨ q) : q ∨ p :=
+  h.elim (fun hp => Or.inr hp) (fun hq => Or.inl hq)
+```
+
+`h.elim` は「`p` の場合」と「`q` の場合」の2つの関数を受け取ります。
+
+## 否定 {#sec-not}
+
+`¬p` は `p → False` の略記です。
+つまり「`p` の証明を受け取ったら矛盾（`False`）を導く関数」です。
+
+```lean
+example (p : Prop) (hp : p) (hnp : ¬p) : False :=
+  hnp hp
+```
+
+矛盾からは何でも導けます（爆発原理）。
+
+```lean
+example (p : Prop) (h : False) : p :=
+  False.elim h
+```
+
+「`p` かつ `¬p`」が起こらないことも示せます。
+
+```lean
+example (p : Prop) : ¬(p ∧ ¬p) :=
+  fun h => h.right h.left
+```
+
+`h : p ∧ ¬p` に対して、`h.right : ¬p`、`h.left : p` なので、
+`h.right h.left : False` になります。
+
+## 同値 {#sec-iff}
+
+`p ↔ q` は「`p` と `q` が同値」、つまり両方向の含意のペアです。
+
+```lean
+example (p q : Prop) (h : p ↔ q) : p → q :=
+  h.mp
+
+example (p q : Prop) (h : p ↔ q) : q → p :=
+  h.mpr
+```
+
+`Iff.intro` で両方向を示して作ります。
+
+```lean
+example (p q : Prop) (hpq : p → q) (hqp : q → p) : p ↔ q :=
+  Iff.intro hpq hqp
+```
+
+## 全称量化と存在量化 {#sec-quantifiers}
+
+「すべての `n` について `P n`」は依存関数型 `(n : Nat) → P n` で表されます。
+
+```lean
+example : ∀ n : Nat, n + 0 = n :=
+  fun n => Nat.add_zero n
+```
+
+「ある `n` が存在して `P n`」は `∃ n, P n` で表され、
+証明は「 witness（具体的な値）と、それが条件を満たす証明」のペアです。
+
+```lean
+example : ∃ n : Nat, n > 2 :=
+  ⟨3, by decide⟩
+```
+
+`⟨3, ...⟩` の `3` が witness です。
+
+## 等号 {#sec-equality}
+
+等号 `=` の証明で最も基本的なものが `rfl`（反射律）です。
+
+```lean
+example (n : Nat) : n = n := rfl
+```
+
+対称性と推移性も使えます。
+
+```lean
+example (a b : Nat) (h : a = b) : b = a :=
+  h.symm
+
+example (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c :=
+  h1.trans h2
+```
+
+計算によって等しいことが分かる命題は、`decide` でも証明できます。
+
+```lean
+example : 2 + 2 = 4 := by decide
+example : 10 < 20 := by decide
+```
+
+## 証明項を組み立てる例 {#sec-proof-term-example}
+
+「`p ∧ q` ならば `q ∧ p`」を、タクティクを使わずに証明してみましょう。
+
+```lean
+theorem and_comm' (p q : Prop) : p ∧ q → q ∧ p :=
+  fun hpq => And.intro hpq.right hpq.left
+```
+
+`and_comm` は Lean の標準ライブラリにも同名の定理があるため、
+ここでは `and_comm'` という名前にしています。
+
+- `fun hpq => ...` で「`p ∧ q` の証明を受け取る関数」を作る。
+- `hpq.right` で `q` の証明、`hpq.left` で `p` の証明を取り出す。
+- `And.intro` で `q ∧ p` の証明を作る。
+
+このように、証明はプログラムと同じように組み立てられます。
+
+::: {.callout-note}
+## タクティクとの関係
+
+次の章以降で学ぶ**タクティク**は、このような証明項を
+対話的に組み立てるための道具です。
+最終的に作られるものは、ここで見た証明項と同じです。
+:::
+
+## 演習 {#sec-exercise-07}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+`p → q → p` を証明してください（証明項スタイル）。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (p q : Prop) : p → q → p :=
+  fun hp _hq => hp
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`p ∧ q → p` を証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (p q : Prop) : p ∧ q → p :=
+  fun h => h.left
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 3
+
+`p → p ∨ q` を証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (p q : Prop) : p → p ∨ q :=
+  fun hp => Or.inl hp
+```
+:::
+
+## まとめ {#sec-summary-07}
+
+- 命題は `Prop` の項であり、証明はその命題を型とする項である。
+- 含意 `p → q` は関数型、証明は関数である。
+- `∧` はペア、`∨` は場合分け、`¬p` は `p → False`。
+- `↔` は両方向の含意、`∀` は依存関数、`∃` は witness とのペア。
+- 等号の基本は `rfl`、必要に応じて `decide` も使える。
+
+次章では、証明を対話的に組み立てるタクティクを学びます。

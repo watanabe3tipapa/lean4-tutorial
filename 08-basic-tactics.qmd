@@ -1,0 +1,254 @@
+---
+title: "基本タクティク"
+description: "by・exact・apply・intro・constructor など、証明を組み立てる基本タクティクを学びます。"
+---
+
+前章では、証明を**証明項**として直接書きました。
+この章では、証明を対話的に組み立てる**タクティク**を学びます。
+
+## `by` でタクティクモードに入る {#sec-by}
+
+`:= by` と書くと、そこからタクティクモードになります。
+
+```lean
+example : 2 + 2 = 4 := by
+  rfl
+```
+
+`by` の中では、**ゴール**（今証明すべきこと）に向かって
+タクティクを1つずつ適用します。
+VS Code の InfoView には、現在のゴールと仮定が表示されます。
+
+```text
+p q : Prop
+hp : p
+hq : q
+⊢ p ∧ q
+```
+
+上が仮定、`⊢` の右がゴールです。
+
+## `exact`：ゴールにぴったり合う証明を与える {#sec-exact}
+
+`exact` は、ゴールと同じ型の項を与えて証明を終わらせます。
+
+```lean
+example (p : Prop) (hp : p) : p := by
+  exact hp
+```
+
+「仮定 `hp` がそのままゴール `p` の証明になっている」ので、`exact` で終われます。
+
+## `intro`：含意や全称の仮定を導入する {#sec-intro}
+
+ゴールが `p → q` のとき、`intro hp` で `p` を仮定に移します。
+
+```lean
+example (p q : Prop) : p → q → p := by
+  intro hp hq
+  exact hp
+```
+
+`intro hp hq` は `intro hp; intro hq` の略です。
+ゴールが `∀ n : Nat, ...` のときも `intro n` で `n` を導入できます。
+
+## `apply`：ゴールに適用できる補題を探す {#sec-apply}
+
+ゴールが `q` で、`h : p → q` があるとき、`apply h` でゴールが `p` に変わります。
+
+```lean
+example (p q r : Prop) (h1 : p → q) (h2 : q → r) (hp : p) : r := by
+  apply h2
+  apply h1
+  exact hp
+```
+
+流れを追うと次のようになります。
+
+1. ゴール `r` に `h2 : q → r` を適用 → ゴールが `q` になる。
+2. ゴール `q` に `h1 : p → q` を適用 → ゴールが `p` になる。
+3. `exact hp` で完了。
+
+## `constructor`：ゴールを構成する {#sec-constructor}
+
+ゴールが `p ∧ q` や `p ↔ q` のように「部品から構成される」とき、
+`constructor` でサブゴールに分けられます。
+
+```lean
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · exact hp
+  · exact hq
+```
+
+`·`（中黒）は**フォーカス**で、今のサブゴールに絞ってタクティクを書きます。
+
+同値の証明でも `constructor` が使えます。
+
+```lean
+example (p q : Prop) (h : p ↔ q) : q ↔ p := by
+  constructor
+  · intro hq
+    exact h.mpr hq
+  · intro hp
+    exact h.mp hp
+```
+
+## `left` / `right`：論理和を選ぶ {#sec-left-right}
+
+ゴールが `p ∨ q` のとき、どちらを示すかを選びます。
+
+```lean
+example (p q : Prop) (hp : p) : p ∨ q := by
+  left
+  exact hp
+```
+
+```lean
+example (p q : Prop) (hq : q) : p ∨ q := by
+  right
+  exact hq
+```
+
+## その他の便利なタクティク {#sec-other-basic}
+
+```lean
+-- 仮定からそのまま閉じる
+example (p : Prop) (hp : p) : p := by
+  assumption
+
+-- 計算で閉じる
+example : 2 + 2 = 4 := by
+  rfl
+
+-- 判定可能な命題を計算で閉じる
+example : 10 < 20 := by
+  decide
+
+-- 自明な命題を閉じる
+example : True := by
+  trivial
+```
+
+::: {.callout-tip}
+## ゴールをよく見る
+
+タクティクは「今のゴールが何か」で選びます。
+迷ったら、まず InfoView の `⊢` の右側を確認しましょう。
+`exact` で閉じられるならそれで十分です。
+:::
+
+## 証明のウォークスルー {#sec-walkthrough}
+
+「`p ∧ q` ならば `q ∧ p`」をタクティクで証明します。
+
+```lean
+theorem and_comm' (p q : Prop) : p ∧ q → q ∧ p := by
+  intro h
+  constructor
+  · exact h.right
+  · exact h.left
+```
+
+`and_comm` は標準ライブラリに同名の定理があるため、`and_comm'` としています。
+
+1. `intro h` で `h : p ∧ q` を仮定に移す。ゴールは `q ∧ p`。
+2. `constructor` で `q` と `p` の2つのサブゴールに分ける。
+3. `h.right` で `q`、`h.left` で `p` をそれぞれ示す。
+
+前章の証明項 `fun h => And.intro h.right h.left` と、
+同じ証明をしていることを確認してください。
+
+## `sorry` について {#sec-sorry}
+
+どうしても分からないときは `sorry` で一旦埋められます。
+
+```lean
+example (p : Prop) : p := by
+  sorry
+```
+
+ですが `sorry` は「証明を省略した」という警告を出し、完成した証明ではありません。
+学習中は、どこが分からないかを切り分けるために使い、
+最後には必ず埋めるようにしましょう。
+
+## 演習 {#sec-exercise-08}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+`p → p` を `intro` と `exact` で証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (p : Prop) : p → p := by
+  intro hp
+  exact hp
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`p → q → p ∧ q` を証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (p q : Prop) : p → q → p ∧ q := by
+  intro hp hq
+  constructor
+  · exact hp
+  · exact hq
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 3
+
+`p ∧ q` から `q ∧ p` を導いてください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (p q : Prop) (h : p ∧ q) : q ∧ p := by
+  constructor
+  · exact h.right
+  · exact h.left
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 4
+
+`p → p ∨ q` を証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (p q : Prop) : p → p ∨ q := by
+  intro hp
+  left
+  exact hp
+```
+:::
+
+## まとめ {#sec-summary-08}
+
+- `by` でタクティクモードに入り、ゴールに向かって証明を進める。
+- `exact` はゴールと一致する証明で閉じる。
+- `intro` は含意・全称の仮定を導入する。
+- `apply` はゴールに補題を適用してゴールを変形する。
+- `constructor` / `left` / `right` でゴールを分解・選択する。
+- `rfl`・`decide`・`assumption`・`trivial` もよく使う。
+
+次章では、書き換え・単純化・帰納法など、より強力なタクティクを学びます。

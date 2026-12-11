@@ -1,0 +1,237 @@
+---
+title: "macOS でのセットアップと実行"
+description: "macOS に Lean 4 をインストールし、「〜がち」の形式化ファイルをビルド・実行する手順を解説します。"
+---
+
+この章では、macOS（Intel / Apple Silicon 両対応）で Lean 4 をセットアップし、
+[第12章](12-language-analysis.qmd) の形式化ファイルを実際にビルドする手順を説明します。
+
+基本的な環境構築は [第2章](02-setup.qmd) と同じです。
+ここでは macOS 固有のコマンドと、形式化ファイルを動かすところまでを扱います。
+
+## 前提条件を確認する {#sec-macos-prerequisites}
+
+ターミナルで `git` と `curl` が使えるか確認します。
+
+```bash
+git --version
+curl --version
+```
+
+バージョンが表示されない場合は、Xcode Command Line Tools をインストールします。
+
+```bash
+xcode-select --install
+```
+
+## elan をインストールする {#sec-macos-elan}
+
+Lean 4 のバージョン管理ツール **elan** を、Homebrew 経由で入れます。
+
+### Homebrew が未インストールの場合
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+### elan をインストールする
+
+```bash
+brew install elan-init
+```
+
+インストール後、シェルの設定ファイル（通常は `~/.zshrc`）に `PATH` を追加するよう
+案内が表示されます。指示に従ってください。
+
+### 環境変数を反映する
+
+```bash
+source ~/.elan/env
+```
+
+### インストールを確認する
+
+```bash
+elan --version
+lean --version
+lake --version
+```
+
+3つともバージョンが表示されれば成功です。
+
+::: {.callout-tip}
+## ターミナルを開き直してもよい
+
+`source ~/.elan/env` の代わりに、ターミナルを一度閉じて開き直しても構いません。
+:::
+
+## VS Code と Lean 4 拡張を入れる {#sec-macos-vscode}
+
+```bash
+brew install --cask visual-studio-code
+code --install-extension leanprover.lean4
+```
+
+VS Code で Lean ファイルを開くと、右側に **InfoView** が表示され、
+カーソル位置のゴールや型情報を確認できます。
+
+## プロジェクトを作成する {#sec-macos-project}
+
+`lake` でプロジェクトを作ります。
+
+```bash
+cd ~/Documents   # 任意の場所
+lake new gachi_analysis
+cd gachi_analysis
+```
+
+生成される主なファイルは次のとおりです。
+
+```text
+gachi_analysis/
+├── lakefile.toml        # プロジェクト設定（lakefile.lean の場合もある）
+├── lean-toolchain       # 使用する Lean のバージョン
+├── GachiAnalysis/
+│   └── Basic.lean       # サンプルの定義（hello）
+├── GachiAnalysis.lean   # ライブラリのルート
+└── Main.lean            # 実行用のエントリポイント
+```
+
+`Main.lean` は `GachiAnalysis` ライブラリの `hello` を表示する小さなプログラムです。
+この構成は Lake のバージョンによって多少変わることがあります。
+
+::: {.callout-note}
+## `lakefile` の形式はバージョンによる
+
+Lean / Lake のバージョンによって、`lakefile.toml` が生成される場合と
+`lakefile.lean` が生成される場合があります。どちらでも構いません。
+:::
+
+## 形式化ファイルを配置する {#sec-macos-copy}
+
+[gachi_formalization.lean](examples/gachi_formalization.lean){download="gachi_formalization.lean"}
+をダウンロードし、`GachiAnalysis/` ディレクトリにコピーします。
+
+```bash
+cp ~/Downloads/gachi_formalization.lean GachiAnalysis/
+```
+
+次に、ライブラリのルート `GachiAnalysis.lean` を開きます。
+もともと書かれている
+
+```lean
+import GachiAnalysis.Basic
+```
+
+はそのまま残し、その下に次の1行を追加します。
+
+```lean
+import GachiAnalysis.gachi_formalization
+```
+
+`GachiAnalysis/Basic.lean` にはサンプルの `hello` が定義されており、
+`Main.lean` がそれを使っています。`Basic.lean` を消すと `lake build` が
+`Unknown identifier 'hello'` で失敗するので、そのままにしておきます。
+
+::: {.callout-warning}
+## ファイル名にはアンダースコアを使う
+
+Lean 4 の `import` は、ディレクトリ構造とファイル名に対応します。
+`GachiAnalysis/gachi_formalization.lean` は
+`GachiAnalysis.gachi_formalization` としてインポートされます。
+
+ファイル名にハイフン `-` を使うとエラーになるため、
+`gachi-formalization.lean` のような名前は避けてください。
+:::
+
+## ビルドする {#sec-macos-build}
+
+プロジェクトのルートで次を実行します。
+
+```bash
+lake build
+```
+
+初回は Lean 本体や依存パッケージの準備で時間がかかります。
+成功すると、次のような出力が得られます。
+
+```text
+ℹ [2/11] Built GachiAnalysis.gachi_formalization
+✔ [4/11] Built GachiAnalysis
+✔ [11/11] Built gachi_analysis
+```
+
+`#eval` を書いた箇所があるため、ビルド中に
+
+```text
+{ prefixType := GachiPrefix.noun, baseWord := "病気", meaning := GachiMeaning.objectiveTendency }
+3
+```
+
+のような値が表示されることもあります。これはエラーではありません。
+
+第12章のファイルは **Lean 4 本体だけで動く**ため、Mathlib は不要です。
+
+## VS Code で証明を確認する {#sec-macos-infoview}
+
+プロジェクトを VS Code で開きます。
+
+```bash
+code .
+```
+
+`GachiAnalysis/gachi_formalization.lean` を開き、
+定理の `by` の部分にカーソルを置くと、InfoView にゴールが表示されます。
+
+たとえば定理1の
+
+```lean
+theorem subjectiveEmphasis_notAppropriate_formal :
+    ¬ appropriate .subjectiveEmphasis .formalWriting := by
+  simp [appropriate]
+```
+
+で `simp [appropriate]` にカーソルを置くと、
+「このタクティクでゴールが解決された」ことが確認できます。
+
+## トラブルシューティング {#sec-macos-troubleshooting}
+
+| 症状 | 解決策 |
+|------|--------|
+| `lean: command not found` | `source ~/.elan/env` を実行するか、ターミナルを再起動 |
+| `lake build` で依存関係のエラー | `lake update` の後に `lake build` を再実行 |
+| InfoView が表示されない | VS Code の拡張機能が有効か確認（`Cmd+Shift+X` → Lean 4） |
+| Apple Silicon で初回ビルドが遅い | 初回のみ。2回目以降はキャッシュで高速化される |
+| `import` でモジュールが見つからない | ファイル名にハイフンがないか確認し、アンダースコアに置き換える |
+
+::: {.callout-note}
+## Mathlib を使いたい場合
+
+統計的性質（不偏性・一致性など）を本格的に証明するには Mathlib が役立ちます。
+`lakefile.toml` を使っている場合は、次のように依存を追加します。
+
+```toml
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+```
+
+`lakefile.lean` の場合は次のように書きます。
+
+```lean
+require mathlib from git
+  "https://github.com/leanprover-community/mathlib4.git"
+```
+
+追加後は `lake update` → `lake build` を実行します。
+:::
+
+## 次のステップ {#sec-macos-next}
+
+- [第12章](12-language-analysis.qmd) に戻り、定理を自分で追加してみる。
+- [第14章](14-editor-integration.qmd) で、Quarto Editor PE の Lean 4 対応を確認する。
+- `GachiAnalysis/` に新しい `.lean` ファイルを作り、`import` で読み込む。
+- 実際のコーパスから用例を集め、`GachiExpression` として符号化してみる。
+- 統計的な性質の証明に進む場合は、Mathlib の確率論・測度論ライブラリを調べる。
+
+この章の内容は、macOS に限らず Linux でもほぼ同じ手順で実行できます。

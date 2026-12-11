@@ -1,0 +1,460 @@
+---
+title: "Lean 4 で言語分析を形式化する"
+description: "「〜がち」の構文・意味・文脈を型で分類し、文脈適切性を定理として導く方法を学びます。"
+---
+
+Lean 4 は数学の証明だけでなく、**言語現象の構造を整理し、その論理的帰結を確かめる**ためにも使えます。
+この章では「〜がち」の多用を題材に、言語分析を形式化する流れを見ていきます。
+
+この章のコードは [gachi_formalization.lean](examples/gachi_formalization.lean){download="gachi_formalization.lean"} にまとめてあります。
+Lean 4 本体だけでビルドできるので、[第13章](13-macos-setup.qmd) の手順で手元でも動かせます。
+
+## 「〜がち」の本来の用法と変化 {#sec-gachi-usage-change}
+
+### 本来の用法 {#sec-gachi-original}
+
+もともと「〜がち」は、名詞や動詞の連用形に付いて
+「そうなる傾向がある」「よくそうなる」という意味を表す接尾辞です。
+
+- 「病気がち」（よく病気になる）
+- 「曇りがち」（曇る日が多い）
+- 「忘れ物がち」（忘れ物をしやすい）
+
+この用法では、頻度や傾向という**観測可能な事実**を述べています。
+
+### 拡張用法 {#sec-gachi-extended}
+
+近年は、次のような用法も見られます。
+
+- **強調**：「がちで疲れた」＝「本当に疲れた」
+- **ラベル化**：「私、夜型がち」＝自分の状態を簡潔にラベル付けする
+- **ヘッジング**：「そういう傾向がある」と言うことで、断定を避ける
+
+### なぜ戸惑いを感じるのか {#sec-gachi-confusion}
+
+理由は、**客観的な傾向**と**主観的な強調**が同じ形で表れるからです。
+さらに、SNS では短く共感を呼びやすい表現が反復され、口癖のように広がります。
+
+この「同じ形で異なる意味を持つ」という現象こそ、型による分類が役立つ場面です。
+
+## なぜ言語分析に Lean を使うのか {#sec-why-lean-language}
+
+言語分析では、次のような区別がしばしば曖昧になります。
+
+- **記述**：実際にその表現は使われているか
+- **規範**：その表現は使うべきか、適切か
+
+「多くの人が使っているから適切だ」という推論は、**自然主義の誤謬**と呼ばれます。
+Lean 4 では、記述的な事実と規範的な主張を**別の型**として定義し、
+両者を混同しないことを型のレベルで強制できます。
+
+また、用語の分類（名詞に付くのか、動詞に付くのか）や、
+文脈ごとの適切さの条件を明示的な定義にしておくと、
+「どこからが拡張用法なのか」を議論しやすくなります。
+
+::: {.callout-note}
+## Lean が向いていること・向いていないこと
+
+| 向いていること | 向いていないこと |
+|----------------|------------------|
+| 用法の分類を型として明示する | テキストから自動で用例を抽出する |
+| 定義から導かれる帰結を証明する | 表現の美しさを主観的に評価する |
+| 記述と規範を型で分離する | 大規模データの集計・統計処理 |
+
+用例の抽出や統計処理は Python / R で行い、
+Lean は「その分析の前提と結論の論理構造」を検証する、という分担が現実的です。
+:::
+
+## 「〜がち」の用法を分類する {#sec-classify-gachi}
+
+### 統語構造 {#sec-gachi-prefix}
+
+まず、`〜がち` の前に来る語を分類します。
+
+```lean
+inductive GachiPrefix where
+  | noun        -- 名詞（病気がち、忘れ物がち）
+  | verbStem    -- 動詞の連用形（曇りがち、疲れがち）
+  | adjectival  -- 形容詞的・副詞的な用法（マジがち、ガチがち）
+  deriving Repr, BEq
+```
+
+これは「どんな語に付くか」という統語的な情報を、型の値として表したものです。
+
+### 意味論的分類 {#sec-gachi-meaning}
+
+次に、`〜がち` が表す意味を分類します。
+
+```lean
+inductive GachiMeaning where
+  | objectiveTendency   -- 客観的な頻度・傾向（「病気がち」「曇りがち」）
+  | subjectiveEmphasis  -- 主観的な強調（「がちで美味しい」「がちで疲れた」）
+  | selfLabeling        -- 自己・他者ラベル化（「引きこもりがちな性格」）
+  | hedging             -- 主張の弱め・曖昧化
+  deriving Repr, BEq
+```
+
+さらに、「頻度として測定できるか」という**厳密さ**を述語として定義します。
+
+```lean
+namespace GachiMeaning
+
+def isPrecise : GachiMeaning → Prop
+  | .objectiveTendency => True
+  | _                  => False
+
+end GachiMeaning
+```
+
+`isPrecise` は `Bool` ではなく `Prop` を返します。
+「厳密である」という性質を、証明の対象になる命題として扱うためです。
+
+### 文脈 {#sec-gachi-context}
+
+使用場面も型で表します。
+
+```lean
+inductive UsageContext where
+  | formalWriting       -- 論文、公文書、ニュース記事
+  | casualConversation  -- 日常の対面会話
+  | sns                 -- SNS（X、Instagram、TikTok 等）
+  | workplace           -- 職場・ビジネスメール
+  deriving Repr, BEq
+```
+
+### 表現全体 {#sec-gachi-expression}
+
+ここまでの情報をまとめた構造体が、1つの「〜がち」用例です。
+
+```lean
+structure GachiExpression where
+  prefixType : GachiPrefix
+  baseWord : String
+  meaning  : GachiMeaning
+  deriving Repr
+```
+
+コーパスから用例を集めたら、それぞれを `GachiExpression` の値として符号化します。
+
+```lean
+def exampleExpression : GachiExpression :=
+  { prefixType := .noun, baseWord := "病気", meaning := .objectiveTendency }
+```
+
+## 「適切さ」を定義する {#sec-appropriate}
+
+文脈ごとの適切さを、関数 `appropriate` として定義します。
+
+```lean
+def appropriate : GachiMeaning → UsageContext → Prop
+  | .objectiveTendency, _ => True
+  | .subjectiveEmphasis, .sns => True
+  | .subjectiveEmphasis, .casualConversation => True
+  | .subjectiveEmphasis, .formalWriting => False
+  | .subjectiveEmphasis, .workplace => False
+  | .selfLabeling, .sns => True
+  | .selfLabeling, .casualConversation => True
+  | .selfLabeling, .formalWriting => False
+  | .selfLabeling, .workplace => False
+  | .hedging, .formalWriting => False
+  | _, _ => True
+```
+
+表にまとめると、次のようになります。
+
+| 意味 \\ 文脈 | 正式文 | 会話 | SNS | 職場 |
+|--------------|--------|------|-----|------|
+| 客観的傾向 | 適切 | 適切 | 適切 | 適切 |
+| 主観的強調 | 不適切 | 適切 | 適切 | 不適切 |
+| 自己ラベル化 | 不適切 | 適切 | 適切 | 不適切 |
+| ヘッジング | 不適切 | 適切 | 適切 | 適切 |
+
+: 文脈ごとの適切性 {#tbl-appropriate}
+
+この表は**分析者が設定した規範**です。現実の言語使用をそのまま写したものではなく、
+「この基準で見るとどうなるか」を明示したものだと理解してください。
+基準を変えれば、導かれる定理も変わります。
+
+## 定理で確かめる {#sec-gachi-theorems}
+
+定義が決まれば、そこから導かれる帰結を定理として証明できます。
+
+### 定理1：主観的強調は正式文で不適切 {#sec-thm-1}
+
+```lean
+theorem subjectiveEmphasis_notAppropriate_formal :
+    ¬ appropriate .subjectiveEmphasis .formalWriting := by
+  simp [appropriate]
+```
+
+`appropriate` の定義を展開すると `False` になるので、`simp` で証明できます。
+
+### 定理2：客観的傾向はどの文脈でも適切 {#sec-thm-2}
+
+```lean
+theorem objectiveTendency_alwaysAppropriate (ctx : UsageContext) :
+    appropriate .objectiveTendency ctx := by
+  simp [appropriate]
+```
+
+`ctx` が何であっても、`appropriate` の最初のパターンが `True` を返します。
+
+### 定理3：職場では主観的強調も自己ラベル化も不適切 {#sec-thm-3}
+
+```lean
+theorem workplace_restricts_meaning (m : GachiMeaning)
+    (h : m = .subjectiveEmphasis ∨ m = .selfLabeling) :
+    ¬ appropriate m .workplace := by
+  cases h with
+  | inl h =>
+    rw [h]
+    simp [appropriate]
+  | inr h =>
+    rw [h]
+    simp [appropriate]
+```
+
+`cases` で「主観的強調の場合」と「自己ラベル化の場合」に分け、
+それぞれ `rw` でゴールを書き換えてから `simp` で閉じています。
+
+### 定理4：厳密な用法は客観的傾向に限られる {#sec-thm-4}
+
+```lean
+theorem precise_implies_objective (m : GachiMeaning) :
+    m.isPrecise → m = .objectiveTendency := by
+  cases m <;> simp [GachiMeaning.isPrecise]
+```
+
+`m` の4つの場合を `cases` で分け、すべて `simp` で片付けています。
+
+### 定理5：厳密性の順序は非反射的 {#sec-thm-5}
+
+用法の厳密さをランクとして定義します。
+
+```lean
+abbrev strictnessRank : GachiMeaning → Nat
+  | .objectiveTendency  => 3
+  | .selfLabeling       => 2
+  | .hedging            => 1
+  | .subjectiveEmphasis => 0
+
+abbrev strictnessOrder (a b : GachiMeaning) : Prop :=
+  strictnessRank b < strictnessRank a
+```
+
+::: {.callout-note}
+## なぜ `def` ではなく `abbrev` なのか
+
+`decide` は型クラス探索で `Decidable` インスタンスを探します。
+`def` で定義した関数は通常そのままでは展開されないため、
+`decide` が `strictnessRank` の中身まで見られず失敗することがあります。
+`abbrev` にしておくと定義が展開され、`decide` で計算できるようになります。
+:::
+
+このとき、どの用法も自分自身より厳密ではありません。
+
+```lean
+theorem strictnessOrder_irreflexive (m : GachiMeaning) :
+    ¬ strictnessOrder m m := by
+  unfold strictnessOrder
+  exact Nat.lt_irrefl _
+```
+
+「客観的傾向は主観的強調より厳密」も証明できます。
+
+```lean
+theorem objective_stricter_than_subjective :
+    strictnessOrder .objectiveTendency .subjectiveEmphasis := by
+  decide
+```
+
+## 記述と規範を分ける {#sec-descriptive-normative}
+
+世論調査から分かるのは「実際にどう使われているか」という**記述的事実**です。
+一方、`appropriate` が表すのは**規範的評価**です。両者を型で分けます。
+
+```lean
+inductive DescriptiveFact where
+  | widelyUsed (m : GachiMeaning) (ctx : UsageContext)
+  | recognized (m : GachiMeaning) (ctx : UsageContext)
+
+inductive NormativeClaim where
+  | shouldUse (m : GachiMeaning) (ctx : UsageContext)
+  | shouldAvoid (m : GachiMeaning) (ctx : UsageContext)
+
+structure AnalysisClaim where
+  descriptive : DescriptiveFact
+  normative   : Option NormativeClaim
+```
+
+::: {.callout-important}
+## 「使われている」から「使うべき」は導けない
+
+`DescriptiveFact.widelyUsed m ctx` から
+`NormativeClaim.shouldUse m ctx` を導く定理は、ここにはありません。
+両者をつなぐには「規範は社会的合意に基づく」といった**別の前提**が必要です。
+
+Lean では、この前提を暗黙に使わず、明示的な仮定として書くことができます。
+:::
+
+## 世論調査との接続 {#sec-survey-connection}
+
+言語態度調査のデータ構造も、型として書けます。
+
+```lean
+structure LanguageAttitudeSurvey where
+  respondentCount : Nat
+  ageGroup : Fin respondentCount → String
+  acceptanceRate : Fin respondentCount → Float
+  preferredContext : Fin respondentCount → UsageContext
+  meaningRecognized : Fin respondentCount → GachiMeaning → Bool
+```
+
+`Fin respondentCount` は「回答者番号が `0` から `respondentCount - 1` まで」であることを
+型で保証します。範囲外の添字はコンパイル時に弾かれます。
+
+実際の集計は CSV や統計ソフトで行い、Lean には
+「この調査設計で、どんな推論が論理的に妥当か」を記述します。
+
+## 統計分析の前提を Lean で確かめる {#sec-statistical-assumptions}
+
+世論調査のデータを分析するとき、Lean はデータそのものを処理するのではなく、
+**統計手法の前提と、そこから導かれる主張の論理構造**を検証するのに使えます。
+
+たとえば「若者ほどある政策に賛成する傾向がある」と結論づけるために
+ロジスティック回帰を使ったとします。ふつうは回帰係数の符号と p 値を見て考察を書きますが、
+このモデルには「説明変数間に強い多重共線性がない」「誤差項が独立」といった前提があります。
+前提が崩れれば、係数の解釈は意味を失います。
+
+Lean では「このデータ生成過程（DGP）のもとで、推定量は何を推定しているのか」を
+定理として書き、前提を明示的な仮定にします。紙の上では「たぶん大丈夫」で済ませがちな部分を、
+機械的に確認できる形にするわけです。
+
+### 調査手法と検証できる性質 {#sec-survey-methods}
+
+| 目的 | よく使う手法 | Lean で検証できる性質 |
+|------|--------------|------------------------|
+| 属性間の関連 | 交差表・カイ二乗検定 | 漸近分布、第一種の誤り率 |
+| 影響因子の特定 | ロジスティック回帰 | 推定量の一致性、オーバーラップ条件 |
+| 潜在的な態度構造 | 因子分析 | モデルの識別性、推定の漸近正規性 |
+| 世論のセグメンテーション | クラスタリング・潜在クラス分析 | 収束性、モデル選択基準の性質 |
+| 因果効果の推定 | 傾向スコアマッチング・IPW | 強可忽略性、positivity（重みの有界性） |
+
+: 世論調査の手法と検証対象 {#tbl-survey-methods}
+
+### DGP を確率変数として書く {#sec-dgp}
+
+標本抽出や回答の仕組みは、確率空間上の確率変数として定式化できます。
+次は層化抽出における推定量の枠組みを表す抽象的な例です。
+`ℝ` や測度論を使うため、この部分には Mathlib が必要です。
+
+```lean
+variable (U : Type*) [Fintype U]  -- 母集団
+variable (y : U → ℝ)              -- 各個人の真の回答
+variable (π : U → ℝ)              -- 包含確率（inclusion probability）
+```
+
+ここで `π` が 0 に近い個人がいると、推定量の分散が爆発します。
+こうした条件を「positivity」や「重みの有界性」として明示し、
+定理の仮定に置くことで、分析がどの前提に依存しているかが分かります。
+
+### ハイブリッドな進め方 {#sec-hybrid-workflow}
+
+現実的な分担は、次のようなものです。
+
+1. **Python / R** でデータを前処理し、回帰や検定を実行する。
+2. **Lean** で、使った手法の前提と主張を定理として記述する。
+3. 前提が満たされているかを、データ側の診断（VIF、残差分析など）と照合する。
+4. 前提が崩れている場合は、どの結論が言えなくなるかを Lean の上で確認する。
+
+::: {.callout-warning}
+## Lean は「モデルの誤特定」までは防げない
+
+Lean が保証するのは、**モデルが正しいと仮定したときの性質**です。
+モデル自体が現実を捉えていない場合（misspecification）は、
+Lean の証明では検出できません。そこは実証研究とモデル批判の領分です。
+:::
+
+### 向かない用途 {#sec-stat-limits}
+
+- **探索的データ分析（EDA）**：仮説を思いつく段階では、Lean の役割は限定的です。
+- **大規模データの直接処理**：集計や推定は Python / R の方が適しています。
+- **価値判断の自動化**：「この表現は美しいか」といった評価は機械的に決められません。
+
+## 形式化の限界 {#sec-limits}
+
+| できること | できないこと |
+|------------|--------------|
+| 用法の分類を型として明示する | 用例を自動抽出する |
+| 定義から導かれる帰結を証明する | 定義そのものの妥当性を証明する |
+| 記述と規範を分離する | 文化的・主観的価値を機械的に決める |
+| 調査設計の型を検査する | 実際のデータを直接処理する |
+
+Lean が保証するのは、あくまで**モデル内部の整合性**です。
+モデルが現実をどこまで捉えているかは、実証研究の領分です。
+
+## 演習 {#sec-exercise-12}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+`appropriate` の定義を使って、次の命題を証明してください。
+
+```lean
+example : ¬ appropriate .hedging .formalWriting
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example : ¬ appropriate .hedging .formalWriting := by
+  simp [appropriate]
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`strictnessOrder .objectiveTendency .hedging` を `decide` で証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example : strictnessOrder .objectiveTendency .hedging := by
+  decide
+```
+
+ランクは客観的傾向が `3`、ヘッジングが `1` なので、`1 < 3` が成り立ちます。
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 3
+
+「SNS で広く使われている」という記述的事実から
+「SNS で使うべきだ」という規範的主張を導くには、何が足りないか説明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+両者をつなぐ**規範の前提**が足りません。
+たとえば「SNS で広く使われている表現は使うべきだ」という規範を
+明示的な仮定として追加すれば導けますが、その仮定自体は別途正当化が必要です。
+Lean では、この前提を暗黙にせず、定理の仮定として書くことで、
+議論のどこに規範的判断が入っているかを明らかにできます。
+:::
+
+## まとめ {#sec-summary-12}
+
+- 言語現象の分類を `inductive` で型として表せる。
+- 文脈ごとの適切さを関数 `appropriate` として定義できる。
+- 定義から導かれる帰結を、`simp`・`cases`・`decide` などで証明できる。
+- 記述的事実と規範的主張を別の型に分けることで、混同を防げる。
+- 統計分析では、手法の前提を明示的な仮定として書き、結論の論理構造を検証できる。
+- Lean が保証するのはモデル内部の整合性であり、モデルの妥当性ではない。
+
+次章では、この形式化ファイルを macOS 上で実際にビルドする手順を説明します。

@@ -1,0 +1,177 @@
+/*-- scss:defaults --*/
+
+// =============================================
+// カラーパレット
+// =============================================
+$primary: #1a6bc4;
+$secondary: #6c757d;
+$success: #31ac51;
+$info: #0dcaf0;
+$warning: #ffc107;
+$danger: #dc3545;
+
+// =============================================
+// フォント
+// =============================================
+$font-family-sans-serif: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+$font-family-monospace: "JetBrains Mono", "Noto Sans Mono", "Courier New", monospace;
+$headings-font-family: "Noto Sans JP", sans-serif;
+$headings-font-weight: 700;
+
+// =============================================
+// コードブロック
+// =============================================
+$code-block-bg: #f8f9fa;
+$code-block-border-left: $success;
+$code-block-border-left-size: 4px;
+
+/*-- scss:rules --*/
+
+// ---------------------------------------------
+// ヒーローセクション（トップページ）
+// ---------------------------------------------
+.hero-section {
+  background: linear-gradient(135deg, #1a6bc4 0%, #0d4d91 100%);
+  color: #fff;
+  padding: 4rem 2rem;
+  text-align: center;
+  border-radius: 0.5rem;
+  margin-bottom: 2rem;
+
+  h1 {
+    color: #fff;
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    border-bottom: none;
+  }
+
+  p {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .btn-primary {
+    background-color: #fff;
+    color: $primary;
+    border: 2px solid #fff;
+    margin: 0.25rem 0.5rem;
+
+    &:hover {
+      background-color: transparent;
+      color: #fff;
+    }
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    color: #fff;
+    border: 2px solid #fff;
+    margin: 0.25rem 0.5rem;
+
+    &:hover {
+      background-color: #fff;
+      color: $primary;
+    }
+  }
+}
+
+// ---------------------------------------------
+// 機能グリッド（トップページ）
+// ---------------------------------------------
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+
+  .feature {
+    background: $code-block-bg;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    border-top: 4px solid $success;
+
+    h3 {
+      color: $primary;
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+  }
+}
+
+// ---------------------------------------------
+// コードブロックの強調（Lean 4 用）
+// ---------------------------------------------
+pre.sourceCode.lean,
+pre.lean {
+  border-left: 4px solid $success;
+
+  .kw { color: #d73a49; font-weight: bold; } // キーワード
+  .dt { color: #005cc5; }                    // データ型
+  .fu { color: #6f42c1; }                    // 関数
+  .cn { color: #005cc5; }                    // 定数
+  .st { color: #032f62; }                    // 文字列
+  .co { color: #6a737d; font-style: italic; } // コメント
+  .pp { color: #d73a49; font-weight: bold; } // #check / #eval
+  .dv { color: #005cc5; }                    // 数値
+  .op { color: #d73a49; }                    // 演算子
+}
+
+// ---------------------------------------------
+// 呼び出しブロック
+// ---------------------------------------------
+.callout {
+  border-radius: 0.5rem;
+
+  &.callout-style-simple {
+    border-left-width: 4px;
+  }
+
+  .callout-header {
+    font-weight: 600;
+  }
+}
+
+// ---------------------------------------------
+// 目次
+// ---------------------------------------------
+#toc-title {
+  font-weight: 700;
+  color: $primary;
+  border-bottom: 2px solid $success;
+  padding-bottom: 0.5rem;
+}
+
+// ---------------------------------------------
+// ページナビゲーション
+// ---------------------------------------------
+.page-navigation {
+  border-top: 1px solid #dee2e6;
+  padding-top: 1rem;
+  margin-top: 2rem;
+}
+
+// ---------------------------------------------
+// パート見出しページ
+// ---------------------------------------------
+.part-hero {
+  background: linear-gradient(135deg, #eef4fb 0%, #dbe8f7 100%);
+  border-left: 6px solid $primary;
+  border-radius: 0.5rem;
+  padding: 2rem;
+  margin: 2rem 0;
+
+  h2 {
+    color: $primary;
+    margin-top: 0;
+  }
+}
+
+// ---------------------------------------------
+// 演習の解答（折りたたみ）
+// ---------------------------------------------
+details.callout.callout-tip {
+  summary {
+    cursor: pointer;
+  }
+}

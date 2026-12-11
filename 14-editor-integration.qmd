@@ -1,0 +1,205 @@
+---
+title: "Quarto Editor PE で Lean 4 を書く"
+description: "Quarto Editor PE に追加された Lean 4 対応を解説します。ブラウザ版の構文ハイライトと、デスクトップ版の型チェックの使い方・仕組み・制約をまとめます。"
+execute:
+  enabled: false
+---
+
+この章では、[Quarto Editor PE](https://github.com/watanabe3tipapa/quarto-editor-pe) で
+Lean 4 のコードブロックを扱う方法を説明します。
+
+Quarto Editor PE は、Quarto / Markdown 文書とコードを同じ画面で編集できる
+ローカルファーストのエディターです。ブラウザ版（PWA）と、
+Tauri 2.0 で包んだデスクトップ版があります。
+
+Lean 4 対応は次の2段階に分かれています。
+
+| 環境 | 構文ハイライト | Lean の型チェック |
+|------|:---:|:---:|
+| ブラウザ版 / PWA | ○ | × |
+| デスクトップ版（Tauri） | ○ | ○（`lean --stdin`） |
+
+ブラウザ版でも色分けとコードブロックの認識は動きますが、
+ネイティブの Lean を起動できないため、型チェックはデスクトップ版だけの機能です。
+
+## Lean のコードブロックを書く {#sec-editor-lean-block}
+
+エディターのツールバーにある **Lean** ボタンを押すと、
+`{lean}` 形式のコードブロックが挿入されます。
+
+````markdown
+```{lean}
+def double (n : Nat) : Nat := n * 2
+
+#eval double 21   -- 42
+```
+````
+
+次のように、波かっこなしの `lean` でも認識されます。
+
+````markdown
+```lean
+def double (n : Nat) : Nat := n * 2
+
+theorem double_zero : double 0 = 0 := rfl
+```
+````
+
+コードブロックをクリックすると右側にコードパネルが開きます。
+パネルの右側にあるコード一覧から選択することもできます。
+
+::: {.callout-important}
+## Quarto のレンダリングでは Lean は実行されない
+
+`{lean}` ブロックは、あくまで Lean のソースコードを文書内に置くためのものです。
+`quarto render` は Lean を実行しません。型チェックや `#eval` の結果は、
+エディターのコードパネルで確認します。
+:::
+
+## デスクトップ版で型チェックする {#sec-editor-lean-check}
+
+### 前提
+
+Lean 4 がインストールされていて、`lean` コマンドを実行できる必要があります。
+手順は [第13章](13-macos-setup.qmd) を参照してください。
+
+```bash
+lean --version
+```
+
+### デスクトップ版を起動する
+
+リポジトリを取得し、依存関係を入れて Tauri 開発モードで起動します。
+
+```bash
+git clone https://github.com/watanabe3tipapa/quarto-editor-pe.git
+cd quarto-editor-pe
+npm install
+npm run tauri:dev
+```
+
+配布用のアプリをビルドする場合は `npm run tauri:build` を使います。
+
+### チェックを実行する
+
+1. `{lean}` ブロックをクリックして選択する。
+2. 右側のコードパネルで **型チェック** を押す
+   （<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> でも実行できます）。
+3. 成功すれば「成功」、エラーがあれば Lean のエラーメッセージが表示されます。
+
+`#eval` を書いておくと、その出力も結果欄に表示されます。
+
+```lean
+def double (n : Nat) : Nat := n * 2
+
+#eval double 21   -- 42
+```
+
+型が合わない例も試してみてください。
+
+```lean
+def broken : Nat := "これは文字列"
+```
+
+```
+<stdin>:1:20: error: Type mismatch
+  "これは文字列"
+has type
+  String
+but is expected to have type
+  Nat
+```
+
+### エラーが出たとき
+
+- `Lean が見つかりませんでした` と表示される場合は、ターミナルで `lean --version` を確認し、
+  必要なら [第13章](13-macos-setup.qmd) の手順でインストールしてください。
+- Finder から起動したアプリはログインシェルの `PATH` を引き継ぎません。
+  そのためエディターは `/opt/homebrew/bin/lean` や `~/.elan/bin/lean` も自動で探します。
+- それでも見つからない場合は、環境変数 `QUARTO_EDITOR_LEAN` に
+  `lean` のフルパスを設定して起動してください。
+
+## 仕組み {#sec-editor-lean-internals}
+
+エディター側の実装は大きく3つに分かれています。
+
+### 1. 構文ハイライト（ブラウザ・デスクトップ共通）
+
+`src/editor/leanLanguage.js` に CodeMirror 6 用の軽量トークナイザーを定義しています。
+コメント（`--` / `/- -/`）、文字列、数値、コマンド（`def` / `theorem` など）、
+キーワード、`#check` などのディレクティブ、演算子を色分けします。
+
+`{lean}` と `lean` の両方のコードフェンスを同じ言語として解決するため、
+Markdown のコード言語リゾルバーも独自に用意しています。
+
+### 2. チャンク認識
+
+`{lean}` ブロックは他の言語と同じく「コードチャンク」として抽出され、
+右側のコード一覧に表示されます。実行ボタンのラベルだけが Lean では
+**型チェック** に変わります。
+
+### 3. 型チェック（デスクトップ版のみ）
+
+フロントエンドの `src/services/LeanService.js` が Tauri の
+`lean_check` コマンドを呼びます。Rust 側（`src-tauri/src/lean.rs`）は
+`lean --stdin` を起動し、コード全体を標準入力へ渡します。
+
+- 出力（stdout / stderr）と終了コードをそのまま返す
+- 30 秒でタイムアウトし、プロセスを終了する
+- 出力は約 128KB で打ち切る
+- `lean` は `QUARTO_EDITOR_LEAN`、`LEAN_BINARY`、Homebrew / elan の既定パス、`PATH` の順で探す
+
+ブラウザ版では型チェックを実行せず、「デスクトップ版でのみ利用できます」と表示します。
+
+## 制約 {#sec-editor-lean-limits}
+
+### Mathlib は対象外
+
+`lean --stdin` はカレントディレクトリの Lake プロジェクトを自動では読み込みません。
+そのため、この機能は **Lean 4 本体だけで動くコード** を対象にしています。
+
+```lean
+import Mathlib   -- この簡易チェックでは解決できない
+```
+
+Mathlib を使うコードをエディター内で検査したい場合は、
+`lake env lean` をプロジェクトディレクトリで実行する拡張が必要です。
+現時点では VS Code の Lean 4 拡張を使うのが確実です。
+
+### チャンクは独立してチェックされる
+
+各コードブロックは個別に `lean --stdin` へ渡されます。
+前のブロックで定義した名前は、次のブロックには引き継がれません。
+
+```lean
+-- ブロック1
+def answer : Nat := 42
+```
+
+```lean
+-- ブロック2（ブロック1の answer は見えない）
+#eval answer   -- error(lean.unknownIdentifier): Unknown identifier `answer`
+```
+
+ひとまとまりのコードは、同じブロック内に書いてください。
+
+### LSP / InfoView は未対応
+
+ホバーでの型表示、補完、証明ゴールの表示には対応していません。
+これらが必要な場合は VS Code と Lean 4 拡張を使用してください。
+Quarto Editor PE の Lean 対応は、あくまで「文書を書きながら
+コードブロックの構文と型をすばやく確認する」ためのものです。
+
+### ローカルコードの実行に注意
+
+型チェックは、入力したコードをローカルの Lean で評価します。
+信頼できないコードを実行しないでください。
+
+## まとめ {#sec-editor-lean-summary}
+
+- Quarto Editor PE は `{lean}` / `lean` ブロックを認識し、Lean 4 の構文を色分けする。
+- デスクトップ版では、コードパネルの **型チェック** から `lean --stdin` を実行できる。
+- Mathlib、チャンク間の定義共有、LSP / InfoView は対象外。
+- Quarto のレンダリング時に Lean は実行されない。チェックはエディター内の機能。
+
+より本格的な証明開発には、VS Code の Lean 4 拡張と Lake プロジェクトを併用してください。

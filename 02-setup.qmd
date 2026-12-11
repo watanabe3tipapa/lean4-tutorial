@@ -1,0 +1,174 @@
+---
+title: "インストールと準備"
+description: "elan を使った Lean 4 のインストール、VS Code の設定、最初のプロジェクト作成までを解説します。"
+---
+
+この章では、Lean 4 を自分のマシンで動かすための準備をします。
+すでに環境がある方は、[最初のプログラム](#sec-first-program) まで読み飛ばして構いません。
+
+## 必要なもの {#sec-setup-requirements}
+
+- **VS Code**（推奨エディター）
+- **elan**（Lean のバージョン管理ツール）
+- ターミナル（macOS なら Terminal、Windows なら PowerShell）
+
+Lean 4 本体は elan が自動でインストールしてくれるので、
+最初から個別に入れる必要はありません。
+
+## elan をインストールする {#sec-install-elan}
+
+### macOS / Linux
+
+ターミナルで次を実行します。
+
+```bash
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+```
+
+インストール後、ターミナルを開き直すか、表示された指示に従って `PATH` を通します。
+確認は次のコマンドです。
+
+```bash
+elan --version
+lean --version
+lake --version
+```
+
+### Windows
+
+[Lean 公式サイト](https://lean-lang.org/install/) の手順に従い、
+elan のインストーラを実行してください。
+PowerShell でも同じコマンドが使えます。
+
+::: {.callout-note}
+## バージョンは自動で切り替わる
+
+elan はプロジェクトの `lean-toolchain` ファイルを読んで、
+適切な Lean のバージョンを自動で選びます。
+複数のプロジェクトを並行して触っても安心です。
+:::
+
+## VS Code 拡張を入れる {#sec-vscode-extension}
+
+1. VS Code を開き、拡張機能ビュー（`Cmd+Shift+X` / `Ctrl+Shift+X`）を開きます。
+2. 「Lean 4」を検索し、**leanprover.lean4** をインストールします。
+3. Lean のファイル（`.lean`）を開くと、拡張が自動で有効になります。
+
+拡張を入れると、次のことができるようになります。
+
+- コード中のゴール（証明すべきこと）の表示
+- エラーや警告のリアルタイム表示
+- 定義へのジャンプ（`F12`）
+- ホバーによる型の確認
+
+::: {.callout-tip}
+## InfoView を開こう
+
+コマンドパレット（`Cmd+Shift+P` / `Ctrl+Shift+P`）から
+「Lean 4: Show InfoView」を実行すると、右側にゴールやメッセージが表示されます。
+証明を書くときは、この画面を見ながら進めます。
+:::
+
+## プロジェクトを作る {#sec-create-project}
+
+Lake を使って、新しいプロジェクトを作成します。
+
+```bash
+lake new lean4tutorial
+cd lean4tutorial
+```
+
+`lake new` は、次のようなファイルを生成します。
+
+```text
+lean4tutorial/
+├── lakefile.toml            # プロジェクト設定
+├── lean-toolchain           # 使用する Lean のバージョン
+├── Lean4tutorial.lean       # ライブラリのルートファイル
+├── Lean4tutorial/
+│   └── Basic.lean           # サンプルの定義
+├── Main.lean                # 実行用のエントリポイント
+├── README.md
+└── .gitignore
+```
+
+ビルドは次のコマンドです。
+
+```bash
+lake build
+```
+
+## 最初のプログラム {#sec-first-program}
+
+プロジェクトのルートに `Hello.lean` を作り、次の内容を書いてみましょう。
+
+```lean
+def greet (name : String) : String :=
+  "Hello, " ++ name ++ "!"
+
+#eval greet "Lean"
+```
+
+保存すると、VS Code の InfoView に `"Hello, Lean!"` と表示されます。
+ターミナルから実行する場合は次のようにします。
+
+```bash
+lake env lean Hello.lean
+```
+
+`#eval` の結果がターミナルにも出力されます。
+
+## `#check` と `#eval` を使いこなす {#sec-check-eval}
+
+このサイトで繰り返し使う2つのコマンドを確認しておきます。
+
+```lean
+#check Nat                 -- Nat : Type
+#check (fun x : Nat => x)  -- fun x => x : Nat → Nat
+#eval 10 / 3               -- 3
+#eval (10 : Float) / 3     -- 3.333333
+```
+
+- `#check 式` は式の型を表示します。
+- `#eval 式` は式を計算して結果を表示します。
+
+::: {.callout-warning}
+## 割り算の型に注意
+
+`10 / 3` は `Nat` の割り算なので `3` になります。
+小数が欲しいときは `(10 : Float) / 3` のように型を明示します。
+:::
+
+## よくあるトラブル {#sec-troubleshooting}
+
+| 症状 | 対処 |
+|------|------|
+| `lean: command not found` | ターミナルを開き直す。`~/.elan/bin` が `PATH` にあるか確認 |
+| VS Code が反応しない | 拡張を再読み込み（コマンドパレット → Reload Window） |
+| バージョン不一致のエラー | `lean-toolchain` の内容を確認し、`elan toolchain install` を実行 |
+| ビルドが遅い | 初回は依存関係の取得で時間がかかる。2回目以降は速くなる |
+
+::: {.callout-note}
+## ネットワークが必要
+
+初回のビルドでは Lean 本体や依存パッケージをダウンロードします。
+オフライン環境では事前にキャッシュを用意してください。
+:::
+
+## まとめ {#sec-summary-02}
+
+- elan を入れれば、Lean 4 本体と Lake が使えるようになる。
+- VS Code の Lean 4 拡張で、ゴールとエラーを確認できる。
+- `lake new` でプロジェクトを作り、`lake build` でビルドする。
+- `#check` で型、`#eval` で計算結果を確認する。
+
+準備ができたら、次章から言語の基本を見ていきます。
+
+::: {.callout-tip}
+## macOS での詳しい手順
+
+Homebrew を使ったインストールや、応用編の形式化ファイルを動かす手順は
+[macOS でのセットアップと実行](13-macos-setup.qmd) にまとめています。
+Quarto Editor PE 上で Lean の構文ハイライトと型チェックを使う方法は
+[Quarto Editor PE で Lean 4 を書く](14-editor-integration.qmd) を参照してください。
+:::

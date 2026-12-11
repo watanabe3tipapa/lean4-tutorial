@@ -1,0 +1,178 @@
+---
+title: "型と項"
+description: "Lean 4 の基礎概念である型と項、型階層、関数型を #check を通して学びます。"
+---
+
+Lean 4 の世界には「型（Type）」と「項（Term）」という2つの基本的なものがあります。
+この章では、この2つを軸に、Lean 4 の式がどのように構成されているかを見ていきます。
+
+## 型と項とは {#sec-what-is-type}
+
+**型**は、データの種類や数学的命題のラベルです。
+**項**は、その型に属する具体的な値や証明です。
+
+| 用語 | 意味 | 例 |
+|------|------|-----|
+| 型 | データの種類や数学的命題のラベル | `Nat`（自然数型）、`2 + 2 = 4`（命題） |
+| 項 | 具体的な値や証明 | `42`（値）、`rfl`（証明） |
+: 型と項の対応 {#tbl-type-term}
+
+たとえば、`Nat`（自然数型）は型であり、`42` はその型の項です。
+同様に、`2 + 2 = 4` という命題も型であり、その証明も項です。
+型と項の対応は @tbl-type-term にまとめました。
+
+## `#check` で型を調べる {#sec-check-command}
+
+Lean 4 では、すべての項に型があります。`#check` を使うと、それが何型かを確認できます。
+
+```lean
+#check 42           -- 42 : Nat
+#check Nat          -- Nat : Type
+#check true         -- Bool.true : Bool
+#check "Lean"       -- "Lean" : String
+#check 3.14         -- 3.14 : Float
+#check (2 + 2 = 4)  -- 2 + 2 = 4 : Prop
+```
+
+結果の読み方は `項 : 型` です。
+`42 : Nat` は「42 は Nat 型の項」という意味になります。
+
+::: {.callout-tip}
+## 型を読むコツ
+
+`#check` の出力は、常に「左が項、右が型」です。
+右側だけを見れば、その式がどんな種類のものか分かります。
+:::
+
+## 型にも型がある：型階層 {#sec-type-hierarchy}
+
+Lean 4 では、型もまた項です。そして型にも型があります。
+これを**型階層（type hierarchy）**と呼びます。
+
+```lean
+#check Nat    -- Nat : Type
+#check Type   -- Type : Type 1
+#check Prop   -- Prop : Type
+```
+
+- `Nat : Type` — 自然数型は `Type` に属する。
+- `Prop : Type` — 命題の世界 `Prop` も `Type` に属する。
+- `Type : Type 1` — `Type` 自身は次のレベルの `Type 1` に属する。
+
+`Type` は実は `Type 0` の略記です。レベルを上げることで、
+「型の型」「型の型の型」…を無限に扱えます（これを避ける仕組みが
+「宇宙（universe）」ですが、最初は気にしなくて構いません）。
+
+```{mermaid}
+flowchart LR
+    A["項 42"] -->|has type| B["型 Nat"]
+    B -->|has type| C["Type"]
+    C -->|has type| D["Type 1"]
+```
+
+::: {.callout-note}
+## `Prop` と `Type` の違い
+
+`Prop` は**命題**が住む世界、`Type` は**データ型**が住む世界です。
+Lean 4 では両者を統一的に扱いますが、
+「証明の世界」と「データの世界」という区別は意識しておくと理解が進みます。
+:::
+
+## 関数の型 {#sec-function-types}
+
+Lean 4 の関数も、型を持った項です。関数の型は `A → B` と書きます。
+
+```lean
+#check Nat.add          -- Nat.add : Nat → Nat → Nat
+#check (fun x : Nat => x + 1)  -- fun x => x + 1 : Nat → Nat
+#check String.length    -- String.length (b : String) : Nat
+```
+
+`Nat → Nat → Nat` は「`Nat` を受け取り、`Nat → Nat` を返す関数」と読めます。
+このように引数を1つずつ受け取る形を**カリー化**と呼びます。
+
+```lean
+#eval Nat.add 2 3       -- 5
+#eval (Nat.add 2) 3     -- 5
+```
+
+`Nat.add 2` は「2 を足す関数」になっています。
+
+## 型注釈 {#sec-type-annotations}
+
+式の型を明示したいときは、`(式 : 型)` と書きます。
+
+```lean
+#check (0 : Nat)
+#check (0 : Int)
+#check (1 / 2 : Float)
+#eval (1 / 2 : Float)   -- 0.500000
+```
+
+同じ `0` でも、型注釈によって `Nat` にも `Int` にもなります。
+Lean 4 は文脈から型を推論しますが、曖昧なときは注釈が助けになります。
+
+## 型が合わないとどうなるか {#sec-type-errors}
+
+Lean 4 は、型が合わない式をエラーにします。
+
+```lean
+-- これはエラーになる
+#check 1 + "hello"
+```
+
+`1` は `Nat`、`"hello"` は `String` なので、`+` の両辺の型が合いません。
+この**型チェック**が、プログラムの誤りを早期に見つける仕組みです。
+証明の世界でも同じで、型（命題）に合わない項（証明）は受け付けられません。
+
+## 演習 {#sec-exercise-03}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+次の式の型を予想してから、`#check` で確認してみましょう。
+
+1. `true`
+2. `"Hello Lean"`
+3. `1 + 2 * 3`
+4. `fun (s : String) => s.length`
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+#check true                        -- Bool.true : Bool
+#check "Hello Lean"                -- "Hello Lean" : String
+#check (1 + 2 * 3)                 -- 1 + 2 * 3 : Nat
+#check (fun (s : String) => s.length)  -- fun s => s.length : String → Nat
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`#check Nat → String` の結果を確認し、これがどんな関数の型かを言葉で説明してみましょう。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+#check Nat → String   -- Nat → String : Type
+```
+
+「`Nat` を1つ受け取り `String` を返す関数」の型です。
+`→` は右結合なので、`Nat → String → Bool` は
+「`Nat` を受け取り、`String → Bool` を返す関数」になります。
+:::
+
+## まとめ {#sec-summary-03}
+
+- 型はデータの種類や命題のラベル、項はその型に属する値や証明。
+- `#check` で任意の式の型を確認できる。
+- 型にも型があり、`Prop : Type`、`Type : Type 1` という階層をなす。
+- 関数の型は `A → B` と書き、引数はカリー化される。
+- 型注釈 `(式 : 型)` で型を明示できる。
+
+次章では、実際に関数を定義する方法を学びます。

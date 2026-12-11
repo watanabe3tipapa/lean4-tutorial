@@ -1,0 +1,13 @@
+<script>
+// 外部リンクを新しいタブで開く
+document.addEventListener("DOMContentLoaded", function () {
+  var links = document.querySelectorAll("a[href^='http']");
+  links.forEach(function (link) {
+    var href = link.getAttribute("href");
+    if (href && href.indexOf(window.location.origin) !== 0) {
+      link.setAttribute("target", "_blank");
+      link.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+});
+</script>

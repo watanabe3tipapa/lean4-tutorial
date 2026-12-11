@@ -1,0 +1,275 @@
+---
+title: "構造体と帰納的型"
+description: "structure による構造体定義と、inductive による帰納的型の定義・再帰を学びます。"
+---
+
+Lean 4 では、自分で新しい型を定義できます。
+この章では、複数の値をまとめる **構造体（structure）** と、
+「この型の値はこうやってしか作れない」というルールを定める
+**帰納的型（inductive type）** を学びます。
+
+## 構造体とは {#sec-structure}
+
+構造体は、複数のフィールドをまとめたデータです。
+他の言語の「レコード」や「クラス」に近いものです。
+
+```lean
+structure Point where
+  x : Float
+  y : Float
+  deriving Repr
+
+def origin : Point :=
+  { x := 0.0, y := 0.0 }
+
+#eval origin       -- { x := 0.000000, y := 0.000000 }
+#eval origin.x     -- 0.000000
+#eval origin.y     -- 0.000000
+```
+
+`structure Point where` の下に、フィールド名と型を並べます。
+`{ x := ..., y := ... }` が構造体の値（項）です。
+
+`deriving Repr` を付けると、`#eval` で中身を表示できるようになります。
+`Float` は `#eval` では `0.000000` のように小数6桁で表示されます。
+
+## コンストラクタと更新 {#sec-structure-constructor}
+
+構造体の値は、コンストラクタ `Point.mk` でも作れます。
+
+```lean
+def p : Point := Point.mk 1.0 2.0
+#eval p
+```
+
+既存の値の一部だけを変えた値を作るには、`with` を使います。
+
+```lean
+def moved : Point :=
+  { origin with x := 3.0 }
+
+#eval moved   -- { x := 3.000000, y := 0.000000 }
+```
+
+## 既定値とメソッド {#sec-structure-defaults}
+
+フィールドには既定値を設定できます。
+
+```lean
+structure Config where
+  host : String := "localhost"
+  port : Nat := 8080
+  deriving Repr
+
+def defaultConfig : Config := {}
+
+#eval defaultConfig   -- { host := "localhost", port := 8080 }
+```
+
+構造体に「メソッド」のような関数を定義するには、名前空間に属する関数として書きます。
+
+```lean
+structure Rectangle where
+  width : Float
+  height : Float
+  deriving Repr
+
+namespace Rectangle
+
+def area (r : Rectangle) : Float :=
+  r.width * r.height
+
+def isSquare (r : Rectangle) : Bool :=
+  r.width == r.height
+
+end Rectangle
+
+def r : Rectangle := { width := 3.0, height := 4.0 }
+#eval r.area          -- 12.000000
+#eval r.isSquare      -- false
+```
+
+`r.area` のように、第一引数が構造体の関数はドット記法で呼べます。
+
+## 帰納的型とは {#sec-inductive}
+
+帰納的型は、「この型の値は、次のいずれかの方法でしか作れない」
+というルールで定義します。
+
+```lean
+inductive Color where
+  | red
+  | green
+  | blue
+  deriving Repr, BEq
+
+#eval Color.red          -- Color.red
+#eval Color.red == Color.blue   -- false
+```
+
+`Color` の値は `red`・`green`・`blue` の3つだけです。
+このように、選択肢を列挙する型を**列挙型**と呼びます。
+
+## データを持つ帰納的型 {#sec-inductive-with-data}
+
+帰納的型の各コンストラクタは、引数を持つこともできます。
+
+```lean
+inductive Shape where
+  | circle (radius : Float)
+  | rectangle (width : Float) (height : Float)
+  deriving Repr
+```
+
+パターンマッチで、形に応じた計算ができます。
+
+```lean
+def Shape.area : Shape → Float
+  | Shape.circle r => 3.14159 * r * r
+  | Shape.rectangle w h => w * h
+
+#eval Shape.area (Shape.circle 2.0)            -- 12.566360
+#eval Shape.area (Shape.rectangle 3.0 4.0)     -- 12.000000
+```
+
+## 再帰的な型 {#sec-recursive-types}
+
+帰納的型は、自分自身を参照できます。これが「帰納的」と呼ばれるゆえんです。
+
+```lean
+inductive Tree (α : Type) where
+  | leaf
+  | node (left : Tree α) (value : α) (right : Tree α)
+  deriving Repr
+```
+
+これは二分木です。`leaf` は空の木、`node` は左右の部分木と値を持ちます。
+
+再帰関数で木を処理できます。
+
+```lean
+def Tree.size : Tree α → Nat
+  | Tree.leaf => 0
+  | Tree.node l _ r => Tree.size l + 1 + Tree.size r
+
+def Tree.depth : Tree α → Nat
+  | Tree.leaf => 0
+  | Tree.node l _ r => 1 + max (Tree.depth l) (Tree.depth r)
+```
+
+値を作って確かめてみましょう。
+
+```lean
+def sample : Tree Nat :=
+  Tree.node
+    (Tree.node Tree.leaf 1 Tree.leaf)
+    2
+    (Tree.node Tree.leaf 3 Tree.leaf)
+
+#eval Tree.size sample    -- 3
+#eval Tree.depth sample   -- 2
+```
+
+::: {.callout-note}
+## 構造体と帰納的型の関係
+
+実は `structure` は `inductive` の特別な形です。
+フィールドが1種類のコンストラクタにまとまったものが構造体だと考えると、
+両者の関係が見えやすくなります。
+:::
+
+## `List` も帰納的型 {#sec-list-inductive}
+
+Lean 4 に最初から入っている `List` も、帰納的型です。
+概念的には次のように定義されています。
+
+```lean
+inductive MyList (α : Type) where
+  | nil
+  | cons (head : α) (tail : MyList α)
+```
+
+「リストは、空リストか、先頭要素と残りのリストのペアのどちらかである」
+という定義です。この形のおかげで、リストに対する再帰関数を安全に書けます。
+
+```lean
+def sum : List Nat → Nat
+  | [] => 0
+  | x :: xs => x + sum xs
+
+#eval sum [1, 2, 3, 4, 5]   -- 15
+```
+
+`[]` が `nil`、`x :: xs` が `cons` に対応します。
+
+## 演習 {#sec-exercise-05}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+`width` と `height` を持つ `Rectangle` 構造体を定義し、
+面積を返す関数 `area` を書いてください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+structure Rectangle where
+  width : Float
+  height : Float
+  deriving Repr
+
+def Rectangle.area (r : Rectangle) : Float :=
+  r.width * r.height
+
+#eval Rectangle.area { width := 2.0, height := 5.0 }   -- 10.000000
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`Nat` のリストを受け取り、要素の合計を返す `sum` を
+帰納的型のパターンマッチで定義してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+def sum : List Nat → Nat
+  | [] => 0
+  | x :: xs => x + sum xs
+
+#eval sum [10, 20, 30]   -- 60
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 3
+
+`Tree` を受け取り、値 `x` が含まれているかを判定する
+`Tree.contains` を定義してください（`BEq α` を仮定してよい）。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+def Tree.contains [BEq α] (x : α) : Tree α → Bool
+  | Tree.leaf => false
+  | Tree.node l v r =>
+    v == x || Tree.contains x l || Tree.contains x r
+```
+:::
+
+## まとめ {#sec-summary-05}
+
+- `structure` で複数のフィールドをまとめた型を定義できる。
+- `{ ... with ... }` で一部だけ変えた値を作れる。
+- `inductive` で「取りうる形」を列挙した型を定義できる。
+- 帰納的型は自分自身を参照でき、再帰関数と相性がよい。
+- `List` や `Bool` も帰納的型である。
+
+次章では、Lean 4 の最大の特徴である依存型に踏み込みます。

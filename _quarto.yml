@@ -1,0 +1,160 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "!README.md"
+  resources:
+    - examples/gachi_formalization.lean
+
+website:
+  title: "Lean 4 Tutorial"
+  description: "数学に明るくない方のための Lean 4 入門"
+  site-url: https://watanabe3tipapa.github.io/lean4-tutorial
+  repo-url: https://github.com/watanabe3tipapa/lean4-tutorial
+  repo-actions: [edit, issue]
+  page-navigation: true
+  back-to-top-navigation: true
+
+  # --- ナビゲーションバー ---
+  navbar:
+    background: primary
+    search: true
+    left:
+      - text: "ホーム"
+        href: index.qmd
+      - text: "入門編"
+        menu:
+          - text: "Lean 4 とは"
+            href: 01-what-is-lean4.qmd
+          - text: "インストール"
+            href: 02-setup.qmd
+      - text: "基本構文"
+        menu:
+          - text: "型と項"
+            href: 03-types-terms.qmd
+          - text: "関数定義"
+            href: 04-functions.qmd
+          - text: "構造体と帰納的型"
+            href: 05-structures.qmd
+      - text: "依存型"
+        menu:
+          - text: "依存型の世界"
+            href: 06-dependent-types.qmd
+          - text: "命題と証明"
+            href: 07-propositions.qmd
+      - text: "タクティク"
+        menu:
+          - text: "基本タクティク"
+            href: 08-basic-tactics.qmd
+          - text: "応用タクティク"
+            href: 09-advanced-tactics.qmd
+      - text: "実践"
+        menu:
+          - text: "演習問題"
+            href: 10-exercises.qmd
+          - text: "具体例集"
+            href: 11-examples.qmd
+      - text: "応用編"
+        menu:
+          - text: "言語分析の形式化"
+            href: 12-language-analysis.qmd
+          - text: "macOS での実行"
+            href: 13-macos-setup.qmd
+          - text: "Quarto Editor PE で書く"
+            href: 14-editor-integration.qmd
+    right:
+      - icon: github
+        href: https://github.com/watanabe3tipapa/lean4-tutorial
+        aria-label: GitHub
+
+  # --- サイドバー（パートごとに切り替え） ---
+  sidebar:
+    - title: "入門編"
+      style: "docked"
+      collapse-level: 2
+      contents:
+        - part-intro.qmd
+        - 01-what-is-lean4.qmd
+        - 02-setup.qmd
+    - title: "基本構文"
+      style: "docked"
+      contents:
+        - part-basics.qmd
+        - 03-types-terms.qmd
+        - 04-functions.qmd
+        - 05-structures.qmd
+    - title: "依存型"
+      style: "docked"
+      contents:
+        - part-dependent-types.qmd
+        - 06-dependent-types.qmd
+        - 07-propositions.qmd
+    - title: "タクティク"
+      style: "docked"
+      contents:
+        - part-tactics.qmd
+        - 08-basic-tactics.qmd
+        - 09-advanced-tactics.qmd
+    - title: "実践"
+      style: "docked"
+      contents:
+        - part-practice.qmd
+        - 10-exercises.qmd
+        - 11-examples.qmd
+    - title: "応用編"
+      style: "docked"
+      contents:
+        - part-applied.qmd
+        - 12-language-analysis.qmd
+        - 13-macos-setup.qmd
+        - 14-editor-integration.qmd
+
+  # --- ページフッター ---
+  page-footer:
+    left: "© 2024 Lean 4 Tutorial Contributors"
+    right:
+      - icon: github
+        href: https://github.com/watanabe3tipapa/lean4-tutorial
+        aria-label: GitHub
+
+# =============================================
+# HTML 出力フォーマット設定
+# =============================================
+format:
+  html:
+    theme:
+      - cosmo
+      - styles/custom.scss
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    number-sections: true
+    code-copy: true
+    code-overflow: wrap
+    code-block-bg: true
+    code-block-border-left: "#31ac51"
+    syntax-definitions:
+      - syntax/lean.xml
+    highlight-style: github
+    fig-responsive: true
+    tbl-cap-location: top
+    fig-cap-location: bottom
+    include-in-header:
+      - includes/header.html
+    include-after-body:
+      - includes/after-body.html
+
+# =============================================
+# 言語・ロケール設定
+# =============================================
+lang: ja
+language:
+  ja:
+    title-block-author-single: "著者"
+    title-block-published: "公開日"
+    section-title-abstract: "概要"
+    section-title-appendices: "付録"
+    section-title-footnotes: "脚注"
+    section-title-references: "参考文献"
+    section-title-citation: "引用"

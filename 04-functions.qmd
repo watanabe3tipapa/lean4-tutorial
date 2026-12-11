@@ -1,0 +1,247 @@
+---
+title: "関数定義"
+description: "def による関数定義、パターンマッチ、再帰、高階関数、名前空間を学びます。"
+---
+
+Lean 4 のプログラムの中心は**関数**です。
+この章では、`def` を使った関数定義の基本から、パターンマッチ・再帰・
+高階関数までを順に見ていきます。
+
+## `def` で関数を定義する {#sec-def}
+
+もっとも基本的な関数定義は次の形です。
+
+```lean
+def double (n : Nat) : Nat :=
+  2 * n
+
+#eval double 21   -- 42
+```
+
+読み方は「`double` は `Nat` を受け取り `Nat` を返す関数で、
+その中身は `2 * n`」です。
+`:=` の右側が関数の**本体**です。
+
+型注釈を省略して、Lean に推論させることもできます。
+
+```lean
+def triple (n : Nat) :=
+  3 * n
+
+#check triple   -- triple (n : Nat) : Nat
+```
+
+ただし、学習中は引数と戻り値の型を明示する癖をつけると、
+エラーの原因が分かりやすくなります。
+
+## 複数の引数 {#sec-multiple-args}
+
+引数は空白で並べます。
+
+```lean
+def addThree (a b c : Nat) : Nat :=
+  a + b + c
+
+#eval addThree 1 2 3   -- 6
+```
+
+内部的には `addThree : Nat → Nat → Nat → Nat` という
+カリー化された関数になっています。
+
+## 条件分岐 {#sec-if}
+
+`if` 式で場合分けできます。
+
+```lean
+def abs (n : Int) : Int :=
+  if n < 0 then -n else n
+
+#eval abs (-5)   -- 5
+#eval abs 5      -- 5
+```
+
+`if` は**式**であり、値を返します。
+文（statement）ではないので、`:=` の右側にそのまま書けます。
+
+## パターンマッチ {#sec-pattern-matching}
+
+データの形によって処理を分けるには `match` を使います。
+
+```lean
+def toNat (b : Bool) : Nat :=
+  match b with
+  | true => 1
+  | false => 0
+
+#eval toNat true    -- 1
+#eval toNat false   -- 0
+```
+
+関数定義の引数位置に直接パターンを書く**方程式コンパイラ**も使えます。
+
+```lean
+def toNat' : Bool → Nat
+  | true => 1
+  | false => 0
+```
+
+こちらは `match` を省略した書き方で、再帰関数で特によく使います。
+
+## 再帰 {#sec-recursion}
+
+自分自身を呼び出す関数を**再帰関数**と呼びます。
+Lean 4 では、再帰が必ず停止することを検査します。
+
+```lean
+def factorial : Nat → Nat
+  | 0 => 1
+  | n + 1 => (n + 1) * factorial n
+
+#eval factorial 5   -- 120
+```
+
+`n + 1` というパターンは「0 より大きい自然数」を表します。
+引数が小さくなって再帰するので、Lean は停止性を認めます。
+
+フィボナッチ数列も同じ形で書けます。
+
+```lean
+def fib : Nat → Nat
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => fib (n + 1) + fib n
+
+#eval fib 10   -- 55
+```
+
+::: {.callout-warning}
+## 停止しない再帰はエラーになる
+
+```lean
+-- これは受け付けられない
+def loop (n : Nat) : Nat := loop n
+```
+
+Lean 4 は「再帰呼び出しで引数が構造的に小さくなるか」を検査します。
+停止性が自明でない場合は、`termination_by` などで根拠を示す必要があります。
+:::
+
+## 高階関数 {#sec-higher-order}
+
+関数を引数として受け取る関数を**高階関数**と呼びます。
+
+```lean
+def twice (f : Nat → Nat) (x : Nat) : Nat :=
+  f (f x)
+
+#eval twice (fun n => n + 3) 1   -- 7
+```
+
+`fun n => n + 3` は**無名関数**（ラムダ式）です。
+`twice` は「`f` を2回適用する」関数になっています。
+
+関数を合成する関数も書けます。
+
+```lean
+def compose (f : β → γ) (g : α → β) : α → γ :=
+  fun x => f (g x)
+
+#eval compose (fun n => n * 2) (fun n => n + 1) 3   -- 8
+```
+
+`α` `β` `γ` は型のプレースホルダーで、Lean が文脈から具体化します。
+
+## 名前空間 {#sec-namespace}
+
+関連する定義をまとめるには `namespace` を使います。
+
+```lean
+namespace MyMath
+
+def square (n : Nat) : Nat :=
+  n * n
+
+def cube (n : Nat) : Nat :=
+  n * square n
+
+end MyMath
+
+#eval MyMath.square 7   -- 49
+#eval MyMath.cube 3     -- 27
+
+open MyMath in
+#eval square 9   -- 81
+```
+
+名前空間を使うと、名前の衝突を避けられます。
+`open MyMath` と書けば、`MyMath.` を省略できます。
+上のように `open MyMath in` と書くと、その次の1つのコマンドに限って名前空間を開けます。
+
+## 演習 {#sec-exercise-04}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+`Nat` を受け取り、その2乗を返す `square` を定義してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+def square (n : Nat) : Nat :=
+  n * n
+
+#eval square 12   -- 144
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`Nat` を受け取り、`1` から `n` までの和を返す `sumTo` を
+再帰で定義してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+def sumTo : Nat → Nat
+  | 0 => 0
+  | n + 1 => (n + 1) + sumTo n
+
+#eval sumTo 10   -- 55
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 3
+
+`Bool` を受け取り、`true` なら `"yes"`、`false` なら `"no"` を返す関数を
+`match` で定義してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+def yesNo (b : Bool) : String :=
+  match b with
+  | true => "yes"
+  | false => "no"
+
+#eval yesNo true   -- "yes"
+```
+:::
+
+## まとめ {#sec-summary-04}
+
+- `def 名前 (引数 : 型) : 戻り値型 := 本体` で関数を定義する。
+- `if` は値を返す式。
+- `match` と方程式コンパイラでパターンマッチできる。
+- 再帰関数は、停止することが検査される。
+- 関数は引数として渡せる（高階関数）。
+- `namespace` で名前を整理できる。
+
+次章では、自分でデータ型を定義する方法を学びます。

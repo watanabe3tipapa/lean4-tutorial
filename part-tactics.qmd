@@ -1,0 +1,23 @@
+---
+title: "タクティク"
+subtitle: "証明を組み立てる手順"
+toc: false
+number-sections: false
+---
+
+::: {.part-hero}
+## タクティクで学ぶこと
+
+タクティクは、証明を少しずつ組み立てるためのコマンドです。
+このパートでは `by` で始まる証明の書き方を、基本的なものから
+実用的なものまで順に身につけます。
+:::
+
+- [第8章 基本タクティク](08-basic-tactics.qmd) — `exact`・`apply`・`intro`・`constructor`
+- [第9章 応用タクティク](09-advanced-tactics.qmd) — `rw`・`simp`・`cases`・`induction`
+
+## このパートを読み終えると
+
+- 簡単な論理命題をタクティクで証明できる
+- ゴールと仮定を見ながら、次の一手を選べる
+- `rw` や `simp` を使って等式変形を自動化できる

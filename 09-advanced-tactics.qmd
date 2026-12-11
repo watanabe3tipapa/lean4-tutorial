@@ -1,0 +1,254 @@
+---
+title: "応用タクティク"
+description: "rw・simp・cases・induction・have・calc・omega など、実用的なタクティクを学びます。"
+---
+
+基本タクティクに慣れたら、次は証明を効率よく進めるための
+応用タクティクを身につけましょう。
+
+## `rw`：等式で書き換える {#sec-rw}
+
+`rw [h]` は、等式 `h : a = b` を使ってゴールの中の `a` を `b` に置き換えます。
+
+```lean
+example (a b : Nat) (h : a = b) : a + 1 = b + 1 := by
+  rw [h]
+```
+
+逆方向に書き換えたいときは `←` を付けます。
+
+```lean
+example (a b : Nat) (h : a = b) : b + 1 = a + 1 := by
+  rw [← h]
+```
+
+複数の等式をまとめて適用できます。
+
+```lean
+example (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by
+  rw [h1, h2]
+```
+
+## `simp`：単純化する {#sec-simp}
+
+`simp` は、登録された単純化規則を繰り返し適用します。
+基本的な等式を自動で片付けてくれます。
+
+```lean
+example (n : Nat) : n + 0 = n := by
+  simp
+```
+
+```lean
+example (xs : List α) : xs ++ [] = xs := by
+  simp
+```
+
+仮定を渡すこともできます。
+
+```lean
+example (n : Nat) (h : n = 5) : n + 1 = 6 := by
+  simp [h]
+```
+
+::: {.callout-warning}
+## `simp` に頼りすぎない
+
+`simp` は強力ですが、何をしたのか分からないまま進むと
+証明の理解が浅くなります。
+まず `rw` で手動に書き換え、慣れてきたら `simp` に任せるのがおすすめです。
+どう書き換えたかは `simp?` で確認できます。
+:::
+
+## `cases`：場合分けする {#sec-cases}
+
+`cases` は、値の取りうる形でゴールを場合分けします。
+
+```lean
+example (b : Bool) : b = true ∨ b = false := by
+  cases b
+  · exact Or.inr rfl
+  · exact Or.inl rfl
+```
+
+`cases b` では `false` の場合が先に生成されるため、
+1つ目のゴールは `false = true ∨ false = false` になります。
+
+`Nat` の場合分けもできます。
+
+```lean
+example (n : Nat) : n = 0 ∨ ∃ k, n = k + 1 := by
+  cases n with
+  | zero => exact Or.inl rfl
+  | succ k => exact Or.inr ⟨k, rfl⟩
+```
+
+## `induction`：帰納法 {#sec-induction}
+
+自然数やリストなど、帰納的に定義されたデータには `induction` が使えます。
+
+```lean
+theorem add_zero' (n : Nat) : n + 0 = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Nat.succ_add, ih]
+```
+
+- `zero` の場合：`0 + 0 = 0` を示す。
+- `succ n` の場合：`n + 0 = n` が成り立つという**帰納法の仮定** `ih` を使って、
+  `(n + 1) + 0 = n + 1` を示す。
+
+リストの帰納法も同様です。
+
+```lean
+theorem length_append (xs ys : List α) :
+    (xs ++ ys).length = xs.length + ys.length := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp [ih, Nat.add_assoc, Nat.add_comm]
+```
+
+## `have`：途中の事実を補題として持つ {#sec-have}
+
+証明の途中で、局所的な補題を作れます。
+
+```lean
+example (n : Nat) (h : n > 0) : n + 1 > 1 := by
+  have h1 : n ≥ 1 := by omega
+  omega
+```
+
+`have h1 : n ≥ 1 := by omega` で、`n ≥ 1` を途中の事実として追加し、
+最後の `omega` でゴールを閉じています。
+長い証明を分割するのに便利です。
+
+## `calc`：計算の連鎖を書く {#sec-calc}
+
+等式変形を連鎖して書けます。数学のノートに近い見た目になります。
+
+```lean
+example (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by
+  calc
+    a = b := h1
+    _ = c := h2
+```
+
+```lean
+example (n : Nat) : n + 1 = n + 1 := by
+  calc
+    n + 1 = n + 1 := rfl
+```
+
+## `omega`：算術を自動で解く {#sec-omega}
+
+`omega` は、自然数や整数の線形算術に関するゴールを自動で解きます。
+
+```lean
+example (n m : Nat) (h : n < m) : n + 1 ≤ m := by
+  omega
+```
+
+```lean
+example (a b : Nat) (h : a = b + 1) : a > b := by
+  omega
+```
+
+不等式や単純な方程式の証明が一気に楽になります。
+一方で、掛け算が絡む非線形な式は対象外です。
+
+## タクティクの使い分け {#sec-tactic-choice}
+
+| やりたいこと | タクティク |
+|--------------|------------|
+| 等式で書き換える | `rw [h]` |
+| 基本的な式を片付ける | `simp` |
+| 場合分けする | `cases` |
+| 帰納法を使う | `induction` |
+| 途中の補題を作る | `have` |
+| 等式変形を連鎖する | `calc` |
+| 線形算術を解く | `omega` |
+| ぴったり証明する | `exact` |
+| 補題を適用する | `apply` |
+
+::: {.callout-tip}
+## 迷ったら InfoView
+
+証明が進まないときは、`simp` を足す前に
+「今のゴールは何か」「使える仮定は何か」を確認しましょう。
+多くの場合、`rw` や `apply` で一歩ずつ進める方が理解が深まります。
+:::
+
+## 演習 {#sec-exercise-09}
+
+::: {.callout-tip appearance="simple"}
+## 問題 1
+
+`a = b` から `a + 5 = b + 5` を `rw` で導いてください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (a b : Nat) (h : a = b) : a + 5 = b + 5 := by
+  rw [h]
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 2
+
+`n + 0 = n` を `simp` で証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (n : Nat) : n + 0 = n := by
+  simp
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 3
+
+`∀ n : Nat, n = 0 ∨ ∃ k, n = k + 1` を `cases` で証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (n : Nat) : n = 0 ∨ ∃ k, n = k + 1 := by
+  cases n with
+  | zero => exact Or.inl rfl
+  | succ k => exact Or.inr ⟨k, rfl⟩
+```
+:::
+
+::: {.callout-tip appearance="simple"}
+## 問題 4
+
+`n < m` から `n + 1 ≤ m` を `omega` で証明してください。
+:::
+
+::: {.callout-tip collapse="true"}
+## 解答例
+
+```lean
+example (n m : Nat) (h : n < m) : n + 1 ≤ m := by
+  omega
+```
+:::
+
+## まとめ {#sec-summary-09}
+
+- `rw` で等式を方向を指定して適用する。
+- `simp` で基本的な単純化を自動化する。
+- `cases` で値の場合分け、`induction` で帰納法を使う。
+- `have` で途中の補題を作り、`calc` で等式変形を連鎖する。
+- `omega` で線形算術を自動で解ける。
+
+次章では、ここまでの内容を演習問題で総復習します。

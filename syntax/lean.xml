@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language SYSTEM "language.dtd">
+<language name="Lean" version="1" kateversion="2.4" section="Sources"
+          extensions="*.lean" mimetype="text/x-lean"
+          author="Lean 4 Tutorial" license="MIT">
+  <highlighting>
+    <list name="keywords">
+      <item>def</item>
+      <item>theorem</item>
+      <item>lemma</item>
+      <item>example</item>
+      <item>inductive</item>
+      <item>structure</item>
+      <item>class</item>
+      <item>instance</item>
+      <item>where</item>
+      <item>match</item>
+      <item>with</item>
+      <item>if</item>
+      <item>then</item>
+      <item>else</item>
+      <item>fun</item>
+      <item>let</item>
+      <item>in</item>
+      <item>do</item>
+      <item>by</item>
+      <item>have</item>
+      <item>show</item>
+      <item>from</item>
+      <item>namespace</item>
+      <item>section</item>
+      <item>end</item>
+      <item>open</item>
+      <item>import</item>
+      <item>deriving</item>
+      <item>mutual</item>
+      <item>variable</item>
+      <item>universe</item>
+      <item>axiom</item>
+      <item>opaque</item>
+      <item>abbrev</item>
+      <item>private</item>
+      <item>protected</item>
+      <item>noncomputable</item>
+      <item>partial</item>
+      <item>unsafe</item>
+      <item>macro</item>
+      <item>syntax</item>
+      <item>elab</item>
+      <item>notation</item>
+      <item>infix</item>
+      <item>infixl</item>
+      <item>infixr</item>
+      <item>prefix</item>
+      <item>postfix</item>
+      <item>return</item>
+      <item>at</item>
+      <item>this</item>
+      <item>sorry</item>
+      <item>admit</item>
+      <item>set_option</item>
+      <item>attribute</item>
+      <item>termination_by</item>
+      <item>decreasing_by</item>
+    </list>
+
+    <list name="types">
+      <item>Type</item>
+      <item>Prop</item>
+      <item>Sort</item>
+      <item>Nat</item>
+      <item>Int</item>
+      <item>Float</item>
+      <item>String</item>
+      <item>Bool</item>
+      <item>Char</item>
+      <item>Unit</item>
+      <item>Empty</item>
+      <item>List</item>
+      <item>Option</item>
+      <item>Array</item>
+      <item>Vector</item>
+      <item>Fin</item>
+      <item>Sigma</item>
+      <item>Subtype</item>
+      <item>UInt8</item>
+      <item>UInt16</item>
+      <item>UInt32</item>
+      <item>UInt64</item>
+      <item>USize</item>
+    </list>
+
+    <list name="tactics">
+      <item>exact</item>
+      <item>apply</item>
+      <item>intro</item>
+      <item>intros</item>
+      <item>rw</item>
+      <item>simp</item>
+      <item>simp?</item>
+      <item>constructor</item>
+      <item>left</item>
+      <item>right</item>
+      <item>cases</item>
+      <item>induction</item>
+      <item>omega</item>
+      <item>decide</item>
+      <item>assumption</item>
+      <item>trivial</item>
+      <item>unfold</item>
+      <item>calc</item>
+      <item>ring</item>
+      <item>linarith</item>
+      <item>norm_num</item>
+      <item>aesop</item>
+      <item>contradiction</item>
+      <item>subst</item>
+      <item>revert</item>
+      <item>generalize</item>
+      <item>specialize</item>
+      <item>refine</item>
+      <item>rfl</item>
+    </list>
+
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="Block Comment" char="/" char1="-"/>
+        <Detect2Chars attribute="Comment" context="Line Comment" char="-" char1="-"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <DetectChar attribute="Char" context="Char" char="'"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="DataType" context="#stay" String="types"/>
+        <keyword attribute="Function" context="#stay" String="tactics"/>
+        <RegExpr attribute="Number" context="#stay" String="\b[0-9]+(\.[0-9]+)?\b"/>
+        <RegExpr attribute="Operator" context="#stay" String="[=!&lt;&gt;+*/\\-]+"/>
+        <RegExpr attribute="Preprocessor" context="#stay" String="#[a-zA-Z_]+"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="α"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="β"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="γ"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="δ"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="ε"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="λ"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="σ"/>
+        <DetectChar attribute="Normal Text" context="#stay" char="τ"/>
+      </context>
+
+      <context name="String" attribute="String" lineEndContext="#pop">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+        <RegExpr attribute="String" context="#stay" String="\\."/>
+      </context>
+
+      <context name="Char" attribute="Char" lineEndContext="#pop">
+        <DetectChar attribute="Char" context="#pop" char="'"/>
+        <RegExpr attribute="Char" context="#stay" String="\\."/>
+      </context>
+
+      <context name="Block Comment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="#pop" char="-" char1="/"/>
+      </context>
+
+      <context name="Line Comment" attribute="Comment" lineEndContext="#pop">
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="DataType" defStyleNum="dsDataType"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Char" defStyleNum="dsChar"/>
+      <itemData name="Number" defStyleNum="dsDecVal"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Operator" defStyleNum="dsOperator"/>
+      <itemData name="Preprocessor" defStyleNum="dsPreprocessor"/>
+    </itemDatas>
+  </highlighting>
+</language>

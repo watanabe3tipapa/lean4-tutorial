@@ -1,0 +1,195 @@
+---
+title: "具体例集"
+description: "リスト処理・Option・評価器・証明など、Lean 4 の小さな実例をまとめます。"
+---
+
+この章では、これまで学んだ要素を組み合わせた小さな実例を紹介します。
+どれも Lean 4 本体だけで動く例です。手元で `#eval` しながら読んでください。
+
+## 例1：リストの合計と積 {#sec-example-list}
+
+まずは定番のリスト処理です。
+
+```lean
+def sum : List Nat → Nat
+  | [] => 0
+  | x :: xs => x + sum xs
+
+def product : List Nat → Nat
+  | [] => 1
+  | x :: xs => x * product xs
+
+#eval sum [1, 2, 3, 4, 5]       -- 15
+#eval product [1, 2, 3, 4, 5]   -- 120
+```
+
+`[]` と `x :: xs` の場合分けが、そのまま「空リスト」と「先頭と残り」に対応しています。
+
+## 例2：`Option` を使った安全な割り算 {#sec-example-option}
+
+0 で割る可能性がある計算は、`Option` で「失敗するかもしれない」ことを表せます。
+
+```lean
+def safeDiv (a b : Nat) : Option Nat :=
+  if b == 0 then
+    none
+  else
+    some (a / b)
+
+#eval safeDiv 10 2   -- some 5
+#eval safeDiv 10 0   -- none
+```
+
+呼び出し側は、`none` の場合を明示的に扱う必要があります。
+
+```lean
+def showDiv (a b : Nat) : String :=
+  match safeDiv a b with
+  | some n => "result: " ++ toString n
+  | none => "cannot divide by zero"
+
+#eval showDiv 10 2   -- "result: 5"
+#eval showDiv 10 0   -- "cannot divide by zero"
+```
+
+## 例3：小さな式評価器 {#sec-example-evaluator}
+
+帰納的型とパターンマッチを組み合わせると、簡易言語の評価器が書けます。
+
+```lean
+inductive Expr where
+  | num (n : Nat)
+  | add (a b : Expr)
+  | mul (a b : Expr)
+
+def Expr.eval : Expr → Nat
+  | .num n => n
+  | .add a b => a.eval + b.eval
+  | .mul a b => a.eval * b.eval
+```
+
+式を組み立てて評価してみます。
+
+```lean
+def expr : Expr :=
+  .add (.num 2) (.mul (.num 3) (.num 4))
+
+#eval expr.eval   -- 14
+```
+
+`Expr` は「数値」「足し算」「掛け算」の3種類の形しか持ちません。
+`eval` はその形を漏れなく場合分けしています。
+
+::: {.callout-tip}
+## パターンマッチの網羅性
+
+帰納的型に対する `match` は、すべてのコンストラクタを網羅しているか
+検査されます。場合分けの漏れがあればコンパイル時にエラーになります。
+:::
+
+## 例4：二分木の操作 {#sec-example-tree}
+
+第5章で定義した二分木を使って、要素の変換と集計を行います。
+
+```lean
+inductive Tree (α : Type) where
+  | leaf
+  | node (left : Tree α) (value : α) (right : Tree α)
+
+def Tree.map (f : α → β) : Tree α → Tree β
+  | .leaf => .leaf
+  | .node l v r => .node (Tree.map f l) (f v) (Tree.map f r)
+
+def Tree.toList : Tree α → List α
+  | .leaf => []
+  | .node l v r => Tree.toList l ++ [v] ++ Tree.toList r
+```
+
+```lean
+def t : Tree Nat :=
+  .node (.node .leaf 1 .leaf) 2 (.node .leaf 3 .leaf)
+
+#eval t.toList              -- [1, 2, 3]
+#eval (t.map (fun n => n * 10)).toList   -- [10, 20, 30]
+```
+
+## 例5：関数の合成とパイプライン {#sec-example-pipeline}
+
+高階関数を使うと、処理をつなげて書けます。
+
+```lean
+def compose (f : β → γ) (g : α → β) : α → γ :=
+  fun x => f (g x)
+
+def inc (n : Nat) : Nat := n + 1
+def double (n : Nat) : Nat := n * 2
+
+#eval compose double inc 5   -- 12
+#eval compose inc double 5   -- 11
+```
+
+`compose double inc` は「1 足してから2倍」、
+`compose inc double` は「2倍してから1足す」です。
+順序が結果を変えることが確認できます。
+
+## 例6：証明とプログラムの対応 {#sec-example-proof}
+
+最後に、証明がプログラムと地続きであることを見ておきます。
+
+```lean
+theorem length_append (xs ys : List α) :
+    (xs ++ ys).length = xs.length + ys.length := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp [ih, Nat.add_assoc, Nat.add_comm]
+```
+
+この証明は「リストの連結の長さは、それぞれの長さの和」という事実を
+機械的に検証しています。
+
+同じことを、依存型を使って**型**として書くこともできます。
+
+```lean
+def appendVec {α : Type} {m n : Nat}
+    (xs : Vector α m) (ys : Vector α n) : Vector α (m + n) :=
+  Vector.append xs ys
+```
+
+`appendVec` の戻り値の型は `Vector α (m + n)` です。
+長さが `m + n` になることが、型レベルで保証されています。
+
+::: {.callout-note}
+## ここから先へ
+
+本格的な数学を形式化するには **Mathlib** を導入します。
+Mathlib には、代数・解析・位相など、膨大な定理とタクティク
+（`linarith` や `ring` など）が含まれています。
+まずはこのサイトの内容を自分の手で動かし、
+「型で保証する」感覚に慣れてから進むのがおすすめです。
+:::
+
+## 例7：よく使う構文のチートシート {#sec-cheatsheet}
+
+| 目的 | 書き方 |
+|------|--------|
+| 型を確認 | `#check 式` |
+| 計算する | `#eval 式` |
+| 関数定義 | `def f (x : A) : B := ...` |
+| パターンマッチ | `match x with | ... => ...` |
+| 構造体 | `structure S where ...` |
+| 帰納的型 | `inductive T where ...` |
+| 定理 | `theorem name : P := by ...` |
+| 書き換え | `rw [h]` |
+| 単純化 | `simp` |
+| 帰納法 | `induction n with ...` |
+| 算術 | `omega` |
+
+## まとめ {#sec-summary-11}
+
+- リスト・`Option`・帰納的型・高階関数を組み合わせて小さなプログラムを書ける。
+- パターンマッチは、データ型の形を漏れなく扱う仕組み。
+- 証明はプログラムと同じように、型に向かって項を組み立てる作業。
+- 依存型を使うと、長さなどの性質を型で保証できる。
+
+ここまで読んだら、[演習問題](10-exercises.qmd) に戻って、
+自分で手を動かしてみましょう。
