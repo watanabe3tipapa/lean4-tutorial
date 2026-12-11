@@ -281,11 +281,14 @@ lean gachi_formalization.lean
 
 | 項目 | 結果 |
 |------|------|
-| GitHub Actions | run `48695238352` / **success（59秒）** |
+| GitHub Actions | run `48698863410` / **success（build 33秒 + deploy 9秒）** |
 | 公開URL | `https://watanabe3tipapa.github.io/lean4-tutorial/` → **200** |
 | 第1章 | `/01-what-is-lean4.html` → 200 |
 | 第14章 | `/14-editor-integration.html` → 200 |
+| 404 | `/404.html` → 200、未知パス → 404 |
 | サンプル | `/examples/gachi_formalization.lean` → 200 |
+| OGP 画像 | `/images/og-image.png` → 200 |
+| favicon | `/images/favicon.png` → 200 |
 
 ### 5.6 メタデータ
 
@@ -437,3 +440,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' -L https://watanabe3tipapa.github.io/l
 | 2026-12-11 | MIT License を追加。GitHub の About / Topics を設定。 |
 | 2026-12-11 | README に技術スタックのバッジとバージョン表を追加。 |
 | 2026-12-11 | `v1.0.0` タグと GitHub Release を作成。README に release バッジを追加。 |
+| 2026-12-11 | OGP / Twitter Card、favicon、canonical、404 ページ、リンク検査 CI を追加。 |
