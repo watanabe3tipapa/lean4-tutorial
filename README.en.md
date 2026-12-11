@@ -126,4 +126,4 @@ See [Chapter 14: Writing with Quarto Editor PE](14-editor-integration.qmd) for u
 
 ## License
 
-No license is specified. Please contact the repository owner before quoting or reusing the content.
+This repository is released under the [MIT License](./LICENSE).

@@ -65,6 +65,7 @@ lean4-tutorial/
 ├── .github/workflows/
 │   └── publish.yml              # GitHub Pages 自動デプロイ
 ├── README.md / README.en.md     # 日英 README
+├── LICENSE                      # MIT License
 └── DEV-MEMO.md                  # 本ファイル
 ```
 
@@ -143,6 +144,12 @@ format:
 - `origin` に `https://github.com/watanabe3tipapa/lean4-tutorial.git` を設定。
 - 初回コミット `bd9de03`（`feat: publish Lean 4 tutorial site`、32ファイル）を push。
 - 以降の変更も `main` に push し、Actions が自動デプロイ。
+
+### 3.7 GitHub リポジトリ設定（About / Topics）
+
+- **Description:** 数学に明るくない方のための Lean 4 入門サイト。Quarto 製、GitHub Pages で公開。
+- **Website:** <https://watanabe3tipapa.github.io/lean4-tutorial/>
+- **Topics:** `lean4` `lean` `theorem-proving` `interactive-theorem-proving` `dependent-types` `formal-verification` `functional-programming` `proof-assistant` `tactics` `curry-howard` `mathematics` `programming-language` `tutorial` `japanese` `quarto` `github-pages` `static-site` `education`
 
 ---
 
@@ -248,7 +255,7 @@ lean gachi_formalization.lean
 - **コードブロックは章内で文脈を共有する。** 単体でコピーすると未定義エラーになるブロックがある（意図的な段階的説明のため）。
 - **Float の表示は6桁。** 環境によって見え方が変わる可能性があるため、本文に注記済み。
 - **サイトは日本語のみ。** `README.en.md` はあるが、サイト本体の英語ページは未作成。
-- **ライセンス未指定。** README に「特に指定していません」と記載。
+- **ライセンスは MIT。** `LICENSE` を追加し、README から参照している。
 - **Lean ブロックの自動検証は CI 未組込み。** 現状は手動またはローカルスクリプトで確認。
 
 ---
@@ -257,9 +264,8 @@ lean gachi_formalization.lean
 
 ### 優先度: 高
 
-- [ ] **ライセンスの決定と `LICENSE` の追加**
-  - 本文: CC BY 4.0、コード例: MIT などの組み合わせを検討。
-  - `README.md` / `README.en.md` の「ライセンス」節を更新。
+- [x] **ライセンスの決定と `LICENSE` の追加**
+  - MIT License を採用。`LICENSE` を追加し、`README.md` / `README.en.md` の「ライセンス」節を更新。
 - [ ] **Lean コード検証の CI 化**
   - 章ごとに文脈を引き継いでコンパイルするスクリプトを `scripts/` に追加。
   - 意図的なエラー例・問題文スニペットを除外するマーカー（例: `<!-- lean-check: skip -->`）を導入。
@@ -365,3 +371,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' -L https://watanabe3tipapa.github.io/l
 | 日付 | 内容 |
 |------|------|
 | 2026-12-11 | 初版作成。サイト構成、公開設定、精査履歴、検証結果、残作業を記録。 |
+| 2026-12-11 | MIT License を追加。GitHub の About / Topics を設定。 |

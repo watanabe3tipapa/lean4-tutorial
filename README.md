@@ -126,4 +126,4 @@ quarto render 14-editor-integration.qmd
 
 ## ライセンス
 
-特に指定していません。引用・再利用の際はリポジトリの連絡先までご相談ください。
+このリポジトリは [MIT License](./LICENSE) で公開しています。
