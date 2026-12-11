@@ -293,10 +293,12 @@ lean gachi_formalization.lean
 
 | 項目 | 結果 |
 |------|------|
-| GitHub Actions | run `48698863410` / **success（build 33秒 + deploy 9秒）** |
+| GitHub Actions | run `48700002209` / **success（build 51秒 + deploy 10秒）** |
 | 公開URL | `https://watanabe3tipapa.github.io/lean4-tutorial/` → **200** |
 | 第1章 | `/01-what-is-lean4.html` → 200 |
 | 第14章 | `/14-editor-integration.html` → 200 |
+| 用語集 | `/glossary.html` → 200 |
+| 参考文献 | `/references.html` → 200 |
 | 404 | `/404.html` → 200、未知パス → 404 |
 | サンプル | `/examples/gachi_formalization.lean` → 200 |
 | OGP 画像 | `/images/og-image.png` → 200 |
