@@ -70,8 +70,8 @@ Lean 4 は活発に開発されているため、最新の情報は各サイト�
 
 - [Lean 4 Tutorial リポジトリ](https://github.com/watanabe3tipapa/lean4-tutorial)
   このサイトのソースコード。
-- [Lean 4 Tutorial v1.0.0](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0)
-  初回公開リリース。
+- [Lean 4 Tutorial リリース](https://github.com/watanabe3tipapa/lean4-tutorial/releases)
+  公開リリースの一覧。
 - [「〜がち」形式化サンプル](examples/gachi_formalization.lean)
   第12章で使う Lean ファイル。
 

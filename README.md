@@ -19,7 +19,7 @@ Lean 4 は「プログラムを書くこと」と「数学的な証明を行う�
 |------|--------|
 | サイト | <https://watanabe3tipapa.github.io/lean4-tutorial/> |
 | リポジトリ | <https://github.com/watanabe3tipapa/lean4-tutorial> |
-| リリース | <https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0> |
+| リリース | <https://github.com/watanabe3tipapa/lean4-tutorial/releases/latest> |
 
 `main` ブランチへの push をトリガーに、GitHub Actions が `quarto render` を実行し、GitHub Pages へ自動デプロイします。
 
@@ -37,7 +37,7 @@ Lean 4 は「プログラムを書くこと」と「数学的な証明を行う�
 | シンタックスハイライト | KDE syntax XML | `syntax/lean.xml` |
 | ホスティング | GitHub Pages | — |
 | CI / CD | GitHub Actions | `.github/workflows/publish.yml` |
-| サイトバージョン | v1.0.0 | [リリース](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0) |
+| サイトバージョン | v1.1.0 | [リリース](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.1.0) |
 | ライセンス | MIT | [LICENSE](./LICENSE) |
 
 バージョンは 2026-12-11 時点の検証環境（macOS / Apple Silicon）によるものです。GitHub Actions の Quarto は `quarto-actions/setup` で導入しています。

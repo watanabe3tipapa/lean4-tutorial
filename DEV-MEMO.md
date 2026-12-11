@@ -175,8 +175,9 @@ format:
 
 - 初回公開バージョンを **v1.0.0** とする。
 - annotated tag `v1.0.0` を作成し、GitHub Releases で公開する。
+- `v1.1.0` では OGP / 404 / リンク検査 / 用語集・参考文献を追加し、README のサイトバージョンも更新した。
 - README には release バッジとサイトバージョン行を追加している。
-- 以降の更新は SemVer（`v1.1.0`、`v1.0.1` など）でタグを打つ。
+- 以降の更新は SemVer（`v1.2.0`、`v1.1.1` など）でタグを打つ。
 
 ### 3.10 メタデータ・404・リンク検査
 
@@ -457,3 +458,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' -L https://watanabe3tipapa.github.io/l
 | 2026-12-11 | `v1.0.0` タグと GitHub Release を作成。README に release バッジを追加。 |
 | 2026-12-11 | OGP / Twitter Card、favicon、canonical、404 ページ、リンク検査 CI を追加。 |
 | 2026-12-11 | 用語集・参考文献ページと「リファレンス」ナビゲーションを追加。 |
+| 2026-12-11 | `v1.1.0` タグと GitHub Release を作成。README のサイトバージョンを v1.1.0 に更新。 |

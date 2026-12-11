@@ -19,7 +19,7 @@ Lean 4 is a dependently typed language that lets you write programs and mathemat
 |------|------|
 | Site | <https://watanabe3tipapa.github.io/lean4-tutorial/> |
 | Repository | <https://github.com/watanabe3tipapa/lean4-tutorial> |
-| Release | <https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0> |
+| Release | <https://github.com/watanabe3tipapa/lean4-tutorial/releases/latest> |
 
 A push to `main` triggers GitHub Actions, which runs `quarto render` and deploys the output to GitHub Pages automatically.
 
@@ -37,7 +37,7 @@ A push to `main` triggers GitHub Actions, which runs `quarto render` and deploys
 | Syntax highlighting | KDE syntax XML | `syntax/lean.xml` |
 | Hosting | GitHub Pages | — |
 | CI / CD | GitHub Actions | `.github/workflows/publish.yml` |
-| Site version | v1.0.0 | [Release](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0) |
+| Site version | v1.1.0 | [Release](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.1.0) |
 | License | MIT | [LICENSE](./LICENSE) |
 
 Versions reflect the verification environment as of 2026-12-11 (macOS / Apple Silicon). GitHub Actions installs Quarto through `quarto-actions/setup`.
