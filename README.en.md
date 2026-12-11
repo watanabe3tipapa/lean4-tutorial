@@ -13,6 +13,16 @@ Built with [Quarto](https://quarto.org/) and published on GitHub Pages.
 
 Lean 4 is a dependently typed language that lets you write programs and mathematical proofs in a single language. This site walks you through the ideas behind types and terms, up to tactics, without assuming any background in mathematics.
 
+## Live site
+
+| Item | Link |
+|------|------|
+| Site | <https://watanabe3tipapa.github.io/lean4-tutorial/> |
+| Repository | <https://github.com/watanabe3tipapa/lean4-tutorial> |
+| Release | <https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0> |
+
+A push to `main` triggers GitHub Actions, which runs `quarto render` and deploys the output to GitHub Pages automatically.
+
 ## Tech stack
 
 | Category | Technology | Version / Notes |
@@ -113,22 +123,52 @@ quarto render 14-editor-integration.qmd
 ├── 12-language-analysis.qmd  # Chapter 12 Formalizing language analysis
 ├── 13-macos-setup.qmd        # Chapter 13 macOS setup and run
 ├── 14-editor-integration.qmd # Chapter 14 Writing with Quarto Editor PE
+├── 404.qmd                   # 404 page
 ├── examples/
 │   └── gachi_formalization.lean  # “〜がち” formalization sample
+├── images/                   # Favicon and OGP images
+├── scripts/
+│   └── check_links.py        # Local link checker
 ├── styles/                   # Custom theme
 ├── includes/                 # Shared header and footer
 ├── syntax/                   # Syntax highlighting definitions
+├── LICENSE                   # MIT License
 └── .github/workflows/        # GitHub Pages deployment
 ```
 
-## Publishing to GitHub Pages
+## How publishing works
+
+A push to `main` makes `.github/workflows/publish.yml` run the following steps.
+
+1. Check out the repository.
+2. Install Quarto CLI with `quarto-actions/setup`.
+3. Build `_site/` with `quarto render`.
+4. Deploy to GitHub Pages with `actions/upload-pages-artifact` and `actions/deploy-pages`.
+
+The repository's **Settings → Pages → Source** is set to **GitHub Actions**.
+
+### Publishing from your own fork
 
 1. Create a repository on GitHub and push this directory.
 2. In `_quarto.yml`, replace `site-url`, `repo-url`, and the GitHub links in the navigation with your own repository.
-3. Open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
-4. Push to the `main` branch. `.github/workflows/publish.yml` runs and the site is published within a few minutes.
+3. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+4. Push to `main`; the site is published at `https://<username>.github.io/<repository>/` within a few minutes.
 
-The public URL is `https://<username>.github.io/<repository>/`. The workflow installs Quarto CLI and deploys the `quarto render` output to GitHub Pages.
+## Quality checks
+
+- `quarto render` succeeds (14 chapters, part pages, landing page, and 404 page).
+- No local links in the generated HTML are broken.
+- `examples/gachi_formalization.lean` compiles with Lean 4.36.
+
+Run the local link checker with:
+
+```bash
+python3 scripts/check_links.py
+```
+
+GitHub Actions runs it immediately after `quarto render`.
+
+Some Lean code blocks are excerpts that depend on definitions earlier in the same chapter, and some intentionally show errors. Run the earlier definitions first if you copy a block on its own.
 
 ## Adding and editing content
 
@@ -139,7 +179,7 @@ The public URL is `https://<username>.github.io/<repository>/`. The workflow ins
 
 ## Writing with Quarto Editor PE
 
-[Quarto Editor PE](https://quarto-editor-pe.vercel.app/) lets you edit QMD in the browser or on the desktop while checking Lean 4 code. In the desktop build, select a `{lean}` block and click **Type check** to run a check via `lean --stdin`.
+[Quarto Editor PE](https://quarto-editor-pe.pages.dev/) lets you edit QMD in the browser or on the desktop while checking Lean 4 code. In the desktop build, select a `{lean}` block and click **Type check** to run a check via `lean --stdin`. A Vercel mirror is also available at <https://quarto-editor-pe.vercel.app/>.
 
 See [Chapter 14: Writing with Quarto Editor PE](14-editor-integration.qmd) for usage and limitations.
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#10233d"/>
+      <stop offset="1" stop-color="#173a63"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#31ac51"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1080" cy="90" r="230" fill="#31ac51" opacity="0.07"/>
+  <circle cx="1140" cy="600" r="170" fill="#4ade80" opacity="0.05"/>
+
+  <text x="1055" y="500" font-family="Helvetica, Arial, sans-serif" font-size="440"
+        font-weight="700" fill="#31ac51" opacity="0.13" text-anchor="middle">&#955;</text>
+
+  <rect x="72" y="72" width="12" height="486" rx="6" fill="url(#accent)"/>
+
+  <text x="124" y="146" font-family="Helvetica, Arial, sans-serif" font-size="26"
+        font-weight="700" letter-spacing="6" fill="#7dd3a0">LEAN 4 · QUARTO</text>
+
+  <text x="120" y="286" font-family="Helvetica, Arial, sans-serif" font-size="104"
+        font-weight="700" fill="#ffffff">Lean 4 Tutorial</text>
+
+  <text x="124" y="360" font-family="Hiragino Sans, Helvetica, Arial, sans-serif"
+        font-size="38" font-weight="500" fill="#d7e3f4">数学に明るくない方のための Lean 4 入門</text>
+
+  <text x="124" y="432" font-family="Hiragino Sans, Helvetica, Arial, sans-serif"
+        font-size="30" font-weight="400" fill="#9fb3cc">型と項からタクティクまで、やさしく学ぶ</text>
+
+  <text x="124" y="552" font-family="Helvetica, Arial, sans-serif" font-size="24"
+        fill="#8aa0ba">watanabe3tipapa.github.io/lean4-tutorial</text>
+</svg>

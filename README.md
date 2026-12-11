@@ -9,9 +9,19 @@
 [![Release](https://img.shields.io/github/v/release/watanabe3tipapa/lean4-tutorial?label=release&color=blue)](https://github.com/watanabe3tipapa/lean4-tutorial/releases)
 
 数学に明るくない方のための Lean 4 入門サイトです。
-[Quarto](https://quarto.org/) で構築し、GitHub Pages で公開します。
+[Quarto](https://quarto.org/) で構築し、GitHub Pages で公開しています。
 
 Lean 4 は「プログラムを書くこと」と「数学的な証明を行うこと」をひとつの言語で実現する、依存型理論に基づく言語です。このサイトでは、型や項の考え方からタクティクまでを、数学の予備知識なしで順を追って学べるようにまとめています。
+
+## 公開サイト
+
+| 項目 | リンク |
+|------|--------|
+| サイト | <https://watanabe3tipapa.github.io/lean4-tutorial/> |
+| リポジトリ | <https://github.com/watanabe3tipapa/lean4-tutorial> |
+| リリース | <https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0> |
+
+`main` ブランチへの push をトリガーに、GitHub Actions が `quarto render` を実行し、GitHub Pages へ自動デプロイします。
 
 ## 技術スタック
 
@@ -113,22 +123,50 @@ quarto render 14-editor-integration.qmd
 ├── 12-language-analysis.qmd  # 第12章 言語分析の形式化
 ├── 13-macos-setup.qmd        # 第13章 macOS でのセットアップと実行
 ├── 14-editor-integration.qmd # 第14章 Quarto Editor PE で Lean 4 を書く
+├── 404.qmd                   # 404 ページ
 ├── examples/
 │   └── gachi_formalization.lean  # 「〜がち」形式化のサンプル
+├── images/                   # ファビコン・OGP 画像
+├── scripts/
+│   └── check_links.py        # ローカルリンク検査
 ├── styles/                   # カスタムテーマ
 ├── includes/                 # 共通のヘッダー・フッター
 ├── syntax/                   # シンタックスハイライト定義
+├── LICENSE                   # MIT License
 └── .github/workflows/        # GitHub Pages 自動デプロイ
 ```
 
-## 公開手順（GitHub Pages）
+## 公開の仕組み
+
+`main` ブランチへ push すると、`.github/workflows/publish.yml` が次の処理を実行します。
+
+1. リポジトリをチェックアウトする
+2. `quarto-actions/setup` で Quarto CLI を導入する
+3. `quarto render` で `_site/` を生成する
+4. `actions/upload-pages-artifact` と `actions/deploy-pages` で GitHub Pages へデプロイする
+
+GitHub リポジトリの **Settings → Pages → Source** は **GitHub Actions** に設定しています。
+
+### 自分の環境で公開する場合
 
 1. GitHub でリポジトリを作成し、このディレクトリを push します。
-2. `_quarto.yml` の `site-url` と `repo-url`、ナビゲーションの GitHub リンクを自分のリポジトリに書き換えます。
-3. リポジトリの **Settings → Pages** を開き、**Source** を **GitHub Actions** に変更します。
-4. `main` ブランチに push すると、`.github/workflows/publish.yml` が実行され、数分後にサイトが公開されます。
+2. `_quarto.yml` の `site-url`、`repo-url`、ナビゲーションの GitHub リンクを自分のリポジトリに書き換えます。
+3. **Settings → Pages** で **Source** を **GitHub Actions** に変更します。
+4. `main` ブランチへ push すると、数分後に `https://<ユーザー名>.github.io/<リポジトリ名>/` で公開されます。
 
-公開 URL は `https://<ユーザー名>.github.io/<リポジトリ名>/` です。ワークフローは Quarto CLI をセットアップし、`quarto render` の成果物を GitHub Pages へデプロイします。
+## 品質チェック
+
+- `quarto render` が成功すること（全14章 + パート + トップページ + 404ページ）
+- 生成 HTML 内のローカルリンクに切れがないこと
+- `examples/gachi_formalization.lean` が Lean 4.36 でコンパイルできること
+
+ローカルリンクは次のコマンドで検査できます。GitHub Actions でも `quarto render` の直後に実行されます。
+
+```bash
+python3 scripts/check_links.py
+```
+
+Lean コードブロックの一部は、同じ章の前後関係に依存する抜粋や、意図的なエラー例を含みます。単体でコピーするときは、同じ章の定義を先に実行してください。
 
 ## コンテンツの追加・編集
 
@@ -139,7 +177,7 @@ quarto render 14-editor-integration.qmd
 
 ## Quarto Editor PE で書く
 
-[Quarto Editor PE](https://quarto-editor-pe.vercel.app/) を使うと、ブラウザやデスクトップで QMD を編集しながら Lean 4 のコードを確認できます。デスクトップ版では、`{lean}` ブロックを選択して「型チェック」を押すと `lean --stdin` による検査が実行されます。
+[Quarto Editor PE](https://quarto-editor-pe.pages.dev/) を使うと、ブラウザやデスクトップで QMD を編集しながら Lean 4 のコードを確認できます。デスクトップ版では、`{lean}` ブロックを選択して「型チェック」を押すと `lean --stdin` による検査が実行されます。Vercel 版（<https://quarto-editor-pe.vercel.app/>）も利用できます。
 
 詳しい使い方と制約は [第14章 Quarto Editor PE で Lean 4 を書く](14-editor-integration.qmd) を参照してください。
 

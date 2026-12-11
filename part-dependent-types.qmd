@@ -1,6 +1,7 @@
 ---
 title: "依存型"
 subtitle: "型が値に依存する世界"
+description: "Fin や Vector を通して依存型を理解し、命題を型として扱う証明の基礎を学ぶパートです。"
 toc: false
 number-sections: false
 ---

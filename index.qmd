@@ -1,6 +1,7 @@
 ---
 title: "Lean 4 Tutorial"
 subtitle: "数学に明るくない方のための Lean 4 入門"
+description: "数学に明るくない方のための Lean 4 入門サイト。型と項からタクティクまで、プログラムと証明を同じ言語で学べます。"
 page-layout: full
 number-sections: false
 toc: false

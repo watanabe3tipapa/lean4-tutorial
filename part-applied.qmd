@@ -1,6 +1,7 @@
 ---
 title: "応用編"
 subtitle: "Lean 4 を言語分析に使う"
+description: "「〜がち」の言語分析を形式化し、手元でのビルドとエディター連携まで実践する応用パートです。"
 toc: false
 number-sections: false
 ---

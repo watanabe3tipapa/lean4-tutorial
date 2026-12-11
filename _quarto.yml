@@ -16,6 +16,13 @@ website:
   page-navigation: true
   back-to-top-navigation: true
 
+  # --- ファビコン・SNS カード ---
+  favicon: images/favicon.png
+  image: images/og-image.png
+  image-alt: "Lean 4 Tutorial — 数学に明るくない方のための Lean 4 入門"
+  open-graph: true
+  twitter-card: true
+
   # --- ナビゲーションバー ---
   navbar:
     background: primary
@@ -112,7 +119,7 @@ website:
 
   # --- ページフッター ---
   page-footer:
-    left: "© 2024 Lean 4 Tutorial Contributors"
+    left: "© 2026 Lean 4 Tutorial Contributors"
     right:
       - icon: github
         href: https://github.com/watanabe3tipapa/lean4-tutorial
@@ -137,6 +144,7 @@ format:
     syntax-definitions:
       - syntax/lean.xml
     highlight-style: github
+    canonical-url: true
     fig-responsive: true
     tbl-cap-location: top
     fig-cap-location: bottom

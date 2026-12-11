@@ -1,6 +1,7 @@
 ---
 title: "タクティク"
 subtitle: "証明を組み立てる手順"
+description: "exact・apply・intro から rw・simp・induction まで、証明を組み立てるタクティクを学ぶパートです。"
 toc: false
 number-sections: false
 ---

@@ -1,6 +1,7 @@
 ---
 title: "基本構文"
 subtitle: "型・関数・データ型"
+description: "型・項・関数・構造体・帰納的型という Lean 4 の基本構文を学ぶパートです。"
 toc: false
 number-sections: false
 ---

@@ -1,6 +1,7 @@
 ---
 title: "実践"
 subtitle: "演習と具体例"
+description: "演習問題と具体例を通して、型・関数・依存型・証明・タクティクを実践的に復習するパートです。"
 toc: false
 number-sections: false
 ---

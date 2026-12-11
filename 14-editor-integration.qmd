@@ -7,6 +7,7 @@ execute:
 
 この章では、[Quarto Editor PE](https://github.com/watanabe3tipapa/quarto-editor-pe) で
 Lean 4 のコードブロックを扱う方法を説明します。
+公開版は <https://quarto-editor-pe.pages.dev/> で試せます。
 
 Quarto Editor PE は、Quarto / Markdown 文書とコードを同じ画面で編集できる
 ローカルファーストのエディターです。ブラウザ版（PWA）と、

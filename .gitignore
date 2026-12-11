@@ -16,5 +16,9 @@ Thumbs.db
 # ログ
 *.log
 
+# Python
+__pycache__/
+*.pyc
+
 /.quarto/
 **/*.quarto_ipynb

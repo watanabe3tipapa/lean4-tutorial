@@ -1,0 +1,29 @@
+---
+title: "ページが見つかりません"
+description: "お探しのページは見つかりませんでした。トップページまたは各章から目的の内容を探してください。"
+toc: false
+number-sections: false
+format:
+  html:
+    toc: false
+    include-in-header:
+      text: |
+        <meta name="robots" content="noindex">
+---
+
+お探しのページは、移動または削除された可能性があります。
+URL を確認するか、以下のリンクから目的の内容を探してください。
+
+[トップページへ戻る](index.qmd){.btn .btn-primary .btn-lg}
+[第1章から読む](01-what-is-lean4.qmd){.btn .btn-secondary .btn-lg}
+
+## よく使うページ
+
+- [Lean 4 とは](01-what-is-lean4.qmd) — 言語の概要
+- [インストールと準備](02-setup.qmd) — 環境構築
+- [型と項](03-types-terms.qmd) — 基本構文の入口
+- [命題と証明](07-propositions.qmd) — 証明の考え方
+- [演習問題](10-exercises.qmd) — 手を動かして復習する
+- [Quarto Editor PE で書く](14-editor-integration.qmd) — エディター連携
+
+ナビゲーションバーのメニューや、右上の検索からも探せます。

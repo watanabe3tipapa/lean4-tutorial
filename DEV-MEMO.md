@@ -14,7 +14,7 @@ Lean 4 入門サイト（Quarto）の開発・公開・検証メモ。
 | 項目 | 内容 |
 |------|------|
 | 目的 | 数学に明るくない人向けの Lean 4 入門サイト |
-| 構成 | 全14章 + 6パート + トップページ |
+| 構成 | 全14章 + 6パート + トップページ + 404ページ |
 | ビルド | Quarto 1.11.9（website） |
 | 公開 | GitHub Pages（GitHub Actions） |
 | Lean | Lean 4.36.0 / Lake 5.0.0 / elan 4.5.0 |
@@ -52,8 +52,15 @@ lean4-tutorial/
 ├── 12-language-analysis.qmd     # 第12章 言語分析の形式化
 ├── 13-macos-setup.qmd           # 第13章 macOS でのセットアップ
 ├── 14-editor-integration.qmd    # 第14章 Quarto Editor PE 連携
+├── 404.qmd                      # 404 ページ
 ├── examples/
 │   └── gachi_formalization.lean # 「〜がち」形式化の完全版
+├── images/
+│   ├── favicon.svg / .png       # ファビコン
+│   ├── apple-touch-icon.png     # iOS 用アイコン
+│   └── og-image.svg / .png      # SNS カード用画像（1200x630）
+├── scripts/
+│   └── check_links.py           # 生成 HTML のローカルリンク検査
 ├── includes/
 │   ├── header.html              # <head> 追加分
 │   └── after-body.html          # 本文後ろの追加分
@@ -104,12 +111,14 @@ format:
     code-block-border-left: "#31ac51"
     syntax-definitions: [syntax/lean.xml]
     highlight-style: github
+    canonical-url: true
     include-in-header: [includes/header.html]
     include-after-body: [includes/after-body.html]
 ```
 
 - 日本語ロケール（`lang: ja`）と見出しラベルを設定。
 - 相互参照は `{#sec-xxx}` / `@sec-xxx`、表は `{#tbl-xxx}` / `@tbl-xxx` を使用。
+- `canonical-url: true` により、`site-url` を基準に各ページへ canonical リンクを出力する。
 
 ### 3.3 シンタックスハイライト
 
@@ -130,8 +139,9 @@ format:
 1. `actions/checkout@v4`
 2. `quarto-dev/quarto-actions/setup@v2`
 3. `quarto render`
-4. `actions/upload-pages-artifact@v3`（`./_site`）
-5. `actions/deploy-pages@v4`
+4. `python3 scripts/check_links.py`（ローカルリンク検査）
+5. `actions/upload-pages-artifact@v3`（`./_site`）
+6. `actions/deploy-pages@v4`
 
 - トリガー: `main` への push と `workflow_dispatch`
 - 権限: `contents: read` / `pages: write` / `id-token: write`
@@ -166,6 +176,19 @@ format:
 - README には release バッジとサイトバージョン行を追加している。
 - 以降の更新は SemVer（`v1.1.0`、`v1.0.1` など）でタグを打つ。
 
+### 3.10 メタデータ・404・リンク検査
+
+- `website.favicon` に `images/favicon.png` を指定。`includes/header.html` で `apple-touch-icon` も指定する。
+- `website.image` / `image-alt` / `open-graph` / `twitter-card` を設定し、全ページに OGP / Twitter Card を出力する。
+  - 画像は `images/og-image.png`（1200x630）。元データは `images/og-image.svg`。
+- `format.html.canonical-url: true` により、各ページに canonical リンクを出力する。
+- `404.qmd` を追加し、`_site/404.html` を生成する。`noindex` を付与し、サイトマップには含めない。
+- `index.qmd` と各パートページに `description` を追加し、検索結果・SNS カードの説明文を補完する。
+- `scripts/check_links.py` は `_site/**/*.html` の `href` / `src` を検査する。
+  - 外部 URL、`mailto:`、アンカーを除外。
+  - `site-url` のパス接頭辞（`/lean4-tutorial/`）を `_site` に対応付ける。
+  - GitHub Actions の `quarto render` 直後に実行する。
+
 ---
 
 ## 4. コンテンツ精査・修正履歴（2026-12-10 〜 12-11）
@@ -189,6 +212,8 @@ format:
 | `13-macos-setup.qmd` | `lake new` の生成物と `import` 手順を実態に合わせ調整 |
 | `14-editor-integration.qmd` | `double_zero` 例を自己完結化。`unknown identifier` のエラーメッセージを Lean 4.36 の形式に更新 |
 | `README.md` / `README.en.md` | 内容をブラッシュアップし、言語切替リンク・第13章の説明・公開手順を更新 |
+| `index.qmd` / `part-*.qmd` | 検索・SNS 用の `description` を追加 |
+| `404.qmd` | 404 ページを新規作成（`noindex`、主要ページへのリンク） |
 | `examples/gachi_formalization.lean` | コンパイル成功と出力一致を確認 |
 
 ### 表記・命名の決定事項
@@ -212,14 +237,15 @@ format:
 quarto render
 ```
 
-- 21ページ生成（14章 + 6パート + トップページ）
+- 22ページ生成（14章 + 6パート + トップページ + 404ページ）
 - 出力: `_site/index.html`
 - 成功（警告なし）
 
 ### 5.2 リンクチェック
 
-- 生成HTML内のローカルリンク **886件** を検査。
+- `scripts/check_links.py` で生成 HTML 内のローカルリンク **971件** を検査。
 - リンク切れ **0件**。
+- 同スクリプトを GitHub Actions に組み込み済み。
 
 ### 5.3 Lean コードブロック検査
 
@@ -261,6 +287,16 @@ lean gachi_formalization.lean
 | 第14章 | `/14-editor-integration.html` → 200 |
 | サンプル | `/examples/gachi_formalization.lean` → 200 |
 
+### 5.6 メタデータ
+
+| 項目 | 結果 |
+|------|------|
+| OGP | `og:title` / `og:description` / `og:image` / `og:image:width` / `og:image:height` を出力 |
+| Twitter Card | `summary_large_image` と `twitter:image` を出力 |
+| canonical | `site-url` を基準に各ページへ出力 |
+| favicon | `_site/images/favicon.png` を `rel="icon"` で参照 |
+| 404 | `_site/404.html` を生成。`noindex` を付与し、サイトマップには含めない |
+
 ---
 
 ## 6. 既知の制約・注意点
@@ -272,6 +308,8 @@ lean gachi_formalization.lean
 - **サイトは日本語のみ。** `README.en.md` はあるが、サイト本体の英語ページは未作成。
 - **ライセンスは MIT。** `LICENSE` を追加し、README から参照している。
 - **Lean ブロックの自動検証は CI 未組込み。** 現状は手動またはローカルスクリプトで確認。
+- **OGP 画像は 1200x630 の PNG。** SNS 側のプレビューキャッシュが更新されるまで時間がかかる場合がある。
+- **404 ページは GitHub Pages のカスタム 404 として配信される。** `404.html` に `noindex` を付与している。
 
 ---
 
@@ -285,8 +323,8 @@ lean gachi_formalization.lean
   - 章ごとに文脈を引き継いでコンパイルするスクリプトを `scripts/` に追加。
   - 意図的なエラー例・問題文スニペットを除外するマーカー（例: `<!-- lean-check: skip -->`）を導入。
   - GitHub Actions に `lean` セットアップと検証ステップを追加。
-- [ ] **`quarto check` / リンクチェックの自動化**
-  - 現在は手動で886リンクを検査。CI に組み込む。
+- [x] **リンクチェックの自動化**
+  - `scripts/check_links.py` を追加。`quarto render` 後に GitHub Actions で実行する。
 
 ### 優先度: 中
 
@@ -297,8 +335,11 @@ lean gachi_formalization.lean
   - `10-exercises.qmd` の解答を `examples/exercises/` に切り出し、CI でコンパイル。
 - [ ] **Quarto バージョンの固定**
   - CI の `quarto-actions/setup` でバージョンをピン留めし、意図しない破壊的変更を防ぐ。
-- [ ] **OGP / SEO の整備**
-  - OGP 画像、`robots.txt`、サイトマップの確認。
+- [x] **OGP / SEO の整備**
+  - OGP / Twitter Card、canonical、favicon、404、各ページの `description` を追加。
+  - `robots.txt` とサイトマップは Quarto が自動生成する。
+- [ ] **用語集・参考文献ページ**
+  - 初学者向けの用語集と、Lean 4 公式ドキュメントへの参考文献一覧を追加する。
 
 ### 優先度: 低（任意）
 
@@ -365,6 +406,13 @@ git push origin main
 ```
 
 push 後、GitHub Actions が自動でレンダリング・デプロイする。
+
+### リンク検査
+
+```bash
+quarto render
+python3 scripts/check_links.py
+```
 
 ### 状態確認
 
