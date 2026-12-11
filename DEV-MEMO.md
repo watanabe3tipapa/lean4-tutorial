@@ -14,7 +14,7 @@ Lean 4 入門サイト（Quarto）の開発・公開・検証メモ。
 | 項目 | 内容 |
 |------|------|
 | 目的 | 数学に明るくない人向けの Lean 4 入門サイト |
-| 構成 | 全14章 + 6パート + トップページ + 404ページ |
+| 構成 | 全14章 + 6パート + トップページ + 用語集 + 参考文献 + 404ページ |
 | ビルド | Quarto 1.11.9（website） |
 | 公開 | GitHub Pages（GitHub Actions） |
 | Lean | Lean 4.36.0 / Lake 5.0.0 / elan 4.5.0 |
@@ -52,6 +52,8 @@ lean4-tutorial/
 ├── 12-language-analysis.qmd     # 第12章 言語分析の形式化
 ├── 13-macos-setup.qmd           # 第13章 macOS でのセットアップ
 ├── 14-editor-integration.qmd    # 第14章 Quarto Editor PE 連携
+├── glossary.qmd                 # 用語集
+├── references.qmd               # 参考文献
 ├── 404.qmd                      # 404 ページ
 ├── examples/
 │   └── gachi_formalization.lean # 「〜がち」形式化の完全版
@@ -91,8 +93,8 @@ lean4-tutorial/
   - `https://watanabe3tipapa.github.io/lean4-tutorial`
   - `https://github.com/watanabe3tipapa/lean4-tutorial`
 - `repo-actions: [edit, issue]`、`page-navigation: true`、`back-to-top-navigation: true`
-- ナビゲーションバーは「入門編 / 基本構文 / 依存型 / タクティク / 実践 / 応用編」の6メニュー
-- サイドバーはパートごとに `docked` で切り替え
+- ナビゲーションバーは「入門編 / 基本構文 / 依存型 / タクティク / 実践 / 応用編 / リファレンス」の7メニュー
+- サイドバーはパートごとに `docked` で切り替え（リファレンスも独立したサイドバーを持つ）
 - フッターに GitHub リンクを配置
 
 ### 3.2 HTML 出力
@@ -189,6 +191,15 @@ format:
   - `site-url` のパス接頭辞（`/lean4-tutorial/`）を `_site` に対応付ける。
   - GitHub Actions の `quarto render` 直後に実行する。
 
+### 3.11 用語集・参考文献
+
+- `glossary.qmd`: 基本概念・データ型・命題と証明・タクティク・Lean の仕組みの5分類で、約70語を定義リストとして整理。
+  - 各分類の末尾から関連章へリンク。
+  - ブラウザ内検索で用語・英語名を引ける旨を冒頭に記載。
+- `references.qmd`: Lean 4 公式、学習教材、検索・コミュニティ、ツール、このサイトの関連リンクを整理。
+- ナビゲーションに「リファレンス」メニューを追加し、両ページ専用のサイドバーを用意。
+- `index.qmd` に「リファレンス」節を追加。
+
 ---
 
 ## 4. コンテンツ精査・修正履歴（2026-12-10 〜 12-11）
@@ -214,6 +225,7 @@ format:
 | `README.md` / `README.en.md` | 内容をブラッシュアップし、言語切替リンク・第13章の説明・公開手順を更新 |
 | `index.qmd` / `part-*.qmd` | 検索・SNS 用の `description` を追加 |
 | `404.qmd` | 404 ページを新規作成（`noindex`、主要ページへのリンク） |
+| `glossary.qmd` / `references.qmd` | 用語集と参考文献を新規作成し、ナビゲーションとサイドバーに追加 |
 | `examples/gachi_formalization.lean` | コンパイル成功と出力一致を確認 |
 
 ### 表記・命名の決定事項
@@ -237,13 +249,13 @@ format:
 quarto render
 ```
 
-- 22ページ生成（14章 + 6パート + トップページ + 404ページ）
+- 24ページ生成（14章 + 6パート + トップページ + 用語集 + 参考文献 + 404ページ）
 - 出力: `_site/index.html`
 - 成功（警告なし）
 
 ### 5.2 リンクチェック
 
-- `scripts/check_links.py` で生成 HTML 内のローカルリンク **971件** を検査。
+- `scripts/check_links.py` で生成 HTML 内のローカルリンク **1114件** を検査。
 - リンク切れ **0件**。
 - 同スクリプトを GitHub Actions に組み込み済み。
 
@@ -342,8 +354,8 @@ lean gachi_formalization.lean
 - [x] **OGP / SEO の整備**
   - OGP / Twitter Card、canonical、favicon、404、各ページの `description` を追加。
   - `robots.txt` とサイトマップは Quarto が自動生成する。
-- [ ] **用語集・参考文献ページ**
-  - 初学者向けの用語集と、Lean 4 公式ドキュメントへの参考文献一覧を追加する。
+- [x] **用語集・参考文献ページ**
+  - `glossary.qmd` と `references.qmd` を追加し、ナビゲーションとサイドバーに「リファレンス」を用意した。
 
 ### 優先度: 低（任意）
 
@@ -356,7 +368,7 @@ lean gachi_formalization.lean
 
 ## 8. 関連プロジェクト: Quarto Editor PE
 
-第14章で扱う [Quarto Editor PE](https://github.com/watanabe3tipapa/quarto-editor-pe) 側の状況。
+第14章で扱う Quarto Editor PE 側の状況。GitHub リポジトリは非公開で、公開版は <https://quarto-editor-pe.pages.dev/>。
 
 ### 完了済み
 
@@ -442,3 +454,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' -L https://watanabe3tipapa.github.io/l
 | 2026-12-11 | README に技術スタックのバッジとバージョン表を追加。 |
 | 2026-12-11 | `v1.0.0` タグと GitHub Release を作成。README に release バッジを追加。 |
 | 2026-12-11 | OGP / Twitter Card、favicon、canonical、404 ページ、リンク検査 CI を追加。 |
+| 2026-12-11 | 用語集・参考文献ページと「リファレンス」ナビゲーションを追加。 |

@@ -5,7 +5,7 @@ execute:
   enabled: false
 ---
 
-この章では、[Quarto Editor PE](https://github.com/watanabe3tipapa/quarto-editor-pe) で
+この章では、[Quarto Editor PE](https://quarto-editor-pe.pages.dev/) で
 Lean 4 のコードブロックを扱う方法を説明します。
 公開版は <https://quarto-editor-pe.pages.dev/> で試せます。
 
@@ -69,6 +69,9 @@ lean --version
 ```
 
 ### デスクトップ版を起動する
+
+デスクトップ版は Tauri 2.0 でパッケージされています。
+ソースコードは現在非公開のため、以下は開発者向けのビルド手順です。
 
 リポジトリを取得し、依存関係を入れて Tauri 開発モードで起動します。
 

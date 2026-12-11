@@ -55,8 +55,8 @@ Each chapter follows the flow “read → run it yourself → check with exercis
 
 ## Contents
 
-| Part | Chapter | Topic |
-|------|---------|-------|
+| Section | Page | Topic |
+|---------|------|-------|
 | Introduction | [What is Lean 4?](01-what-is-lean4.qmd) | Overview and characteristics of the language |
 | Introduction | [Installation and setup](02-setup.qmd) | Environment setup and VS Code |
 | Basics | [Types and terms](03-types-terms.qmd) | Types, terms, and the type hierarchy |
@@ -71,6 +71,8 @@ Each chapter follows the flow “read → run it yourself → check with exercis
 | Applied | [Language analysis](12-language-analysis.qmd) | Analyzing “〜がち” with types and theorems |
 | Applied | [Running on macOS](13-macos-setup.qmd) | Building the formalization locally |
 | Applied | [Writing with Quarto Editor PE](14-editor-integration.qmd) | Syntax highlighting and desktop type checking |
+| Reference | [Glossary](glossary.qmd) | Terms used across chapters |
+| Reference | [References](references.qmd) | Official docs and next steps |
 
 ## Requirements
 
@@ -123,6 +125,8 @@ quarto render 14-editor-integration.qmd
 ├── 12-language-analysis.qmd  # Chapter 12 Formalizing language analysis
 ├── 13-macos-setup.qmd        # Chapter 13 macOS setup and run
 ├── 14-editor-integration.qmd # Chapter 14 Writing with Quarto Editor PE
+├── glossary.qmd              # Glossary
+├── references.qmd            # References
 ├── 404.qmd                   # 404 page
 ├── examples/
 │   └── gachi_formalization.lean  # “〜がち” formalization sample
@@ -156,7 +160,7 @@ The repository's **Settings → Pages → Source** is set to **GitHub Actions**.
 
 ## Quality checks
 
-- `quarto render` succeeds (14 chapters, part pages, landing page, and 404 page).
+- `quarto render` succeeds (14 chapters, part pages, landing page, glossary, references, and 404 page).
 - No local links in the generated HTML are broken.
 - `examples/gachi_formalization.lean` compiles with Lean 4.36.
 

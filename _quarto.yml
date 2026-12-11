@@ -70,6 +70,12 @@ website:
             href: 13-macos-setup.qmd
           - text: "Quarto Editor PE で書く"
             href: 14-editor-integration.qmd
+      - text: "リファレンス"
+        menu:
+          - text: "用語集"
+            href: glossary.qmd
+          - text: "参考文献"
+            href: references.qmd
     right:
       - icon: github
         href: https://github.com/watanabe3tipapa/lean4-tutorial
@@ -116,6 +122,11 @@ website:
         - 12-language-analysis.qmd
         - 13-macos-setup.qmd
         - 14-editor-integration.qmd
+    - title: "リファレンス"
+      style: "docked"
+      contents:
+        - glossary.qmd
+        - references.qmd
 
   # --- ページフッター ---
   page-footer:

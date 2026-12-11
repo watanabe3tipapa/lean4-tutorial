@@ -1,0 +1,80 @@
+---
+title: "参考文献"
+description: "Lean 4 をさらに学ぶための公式ドキュメント、教材、コミュニティ、ツールへのリンクをまとめました。"
+toc: true
+toc-depth: 2
+number-sections: false
+---
+
+このサイトは Lean 4 本体だけで動く内容に絞っています。
+より詳しく学ぶとき、Mathlib を使うとき、困ったときに参照できるリンクをまとめました。
+
+::: {.callout-note}
+## リンク先の内容について
+
+外部サイトの内容は、このサイトの検証時点（2026-12-11）のものです。
+Lean 4 は活発に開発されているため、最新の情報は各サイトで確認してください。
+:::
+
+## Lean 4 公式
+
+- [Lean 4 公式サイト](https://lean-lang.org/)
+  Lean 4 のトップページ。インストール、ドキュメント、ニュースへの入口です。
+- [Lean 4 ドキュメント](https://lean-lang.org/documentation/)
+  公式ドキュメントの一覧。言語リファレンスやチュートリアルへのリンクがあります。
+- [Lean 4 Language Reference](https://lean-lang.org/doc/reference/latest/)
+  構文・型・タクティクなどの言語仕様を確認できます。
+- [Lean 4 GitHub リポジトリ](https://github.com/leanprover/lean4)
+  コンパイラ本体のソースコードとリリース情報。
+- [Lean FRO](https://lean-fro.org/)
+  Lean の開発を進める非営利組織。ロードマップやブログを公開しています。
+
+## 学習教材
+
+- [Theorem Proving in Lean 4](https://lean-lang.org/theorem_proving_in_lean4/)
+  命題・証明・タクティクを体系的に学ぶ公式教材。このサイトの次に読む本としておすすめです。
+- [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/)
+  関数型プログラミングとしての Lean 4 を学ぶ公式教材。モナドや型クラスも扱います。
+- [Mathematics in Lean](https://leanprover-community.github.io/mathematics_in_lean/)
+  Mathlib を使って数学を形式化する教材。数学寄りの内容に進みたい人向けです。
+- [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4)
+  ブラウザで遊びながら Lean 4 の証明に慣れるゲーム形式の教材です。
+- [Metaprogramming in Lean 4](https://github.com/leanprover-community/lean4-metaprogramming-book)
+  タクティクやマクロを自分で書くための発展的な教材です。
+
+## 検索・コミュニティ
+
+- [Lean Zulip Chat](https://leanprover.zulipchat.com/)
+  質問や議論の場。初歩的な質問も歓迎されています。
+- [Lean Community](https://leanprover-community.github.io/)
+  Mathlib を中心とするコミュニティのポータル。ブログや学習リソースがあります。
+- [Mathlib4 ドキュメント](https://leanprover-community.github.io/mathlib4_docs/)
+  Mathlib の定理・定義を検索できます。
+- [Loogle](https://loogle.lean-lang.org/)
+  型や名前から Lean の定理を検索できるサービスです。
+- [LeanSearch](https://leansearch.net/)
+  自然言語に近い問いから定理を探せる検索サービスです。
+
+## ツール
+
+- [Quarto ドキュメント](https://quarto.org/docs/guide/)
+  このサイトの構築に使っている Quarto の公式ドキュメント。
+- [VS Code](https://code.visualstudio.com/)
+  Lean 4 拡張と組み合わせて使うエディター。
+- [Lean 4 VS Code 拡張](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4)
+  型表示・補完・証明ゴールの表示など、本格的な開発に必要な機能を提供します。
+- [Quarto Editor PE 公開版](https://quarto-editor-pe.pages.dev/)
+  このサイトの第14章で扱うエディター。Lean 4 の構文ハイライトとデスクトップ版の型チェックに対応しています。ブラウザですぐに試せます。
+
+## このサイトの関連リンク
+
+- [Lean 4 Tutorial リポジトリ](https://github.com/watanabe3tipapa/lean4-tutorial)
+  このサイトのソースコード。
+- [Lean 4 Tutorial v1.0.0](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0)
+  初回公開リリース。
+- [「〜がち」形式化サンプル](examples/gachi_formalization.lean)
+  第12章で使う Lean ファイル。
+
+---
+
+用語の意味に迷ったら [用語集](glossary.qmd) を参照してください。

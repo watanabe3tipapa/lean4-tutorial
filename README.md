@@ -55,8 +55,8 @@ Lean 4 は「プログラムを書くこと」と「数学的な証明を行う�
 
 ## 収録内容
 
-| パート | 章 | 内容 |
-|--------|----|------|
+| 区分 | ページ | 内容 |
+|------|--------|------|
 | 入門編 | [Lean 4 とは](01-what-is-lean4.qmd) | 言語の概要と特徴 |
 | 入門編 | [インストールと準備](02-setup.qmd) | 環境構築と VS Code の設定 |
 | 基本構文 | [型と項](03-types-terms.qmd) | 型・項・型階層の基本 |
@@ -71,6 +71,8 @@ Lean 4 は「プログラムを書くこと」と「数学的な証明を行う�
 | 応用編 | [言語分析の形式化](12-language-analysis.qmd) | 「〜がち」を型と定理で分析する |
 | 応用編 | [macOS での実行](13-macos-setup.qmd) | 形式化ファイルを手元でビルドする |
 | 応用編 | [Quarto Editor PE で書く](14-editor-integration.qmd) | 構文ハイライトとデスクトップ版の型チェック |
+| リファレンス | [用語集](glossary.qmd) | 章をまたいで使う用語の一覧 |
+| リファレンス | [参考文献](references.qmd) | 公式ドキュメントと次の一歩 |
 
 ## 必要なもの
 
@@ -123,6 +125,8 @@ quarto render 14-editor-integration.qmd
 ├── 12-language-analysis.qmd  # 第12章 言語分析の形式化
 ├── 13-macos-setup.qmd        # 第13章 macOS でのセットアップと実行
 ├── 14-editor-integration.qmd # 第14章 Quarto Editor PE で Lean 4 を書く
+├── glossary.qmd              # 用語集
+├── references.qmd            # 参考文献
 ├── 404.qmd                   # 404 ページ
 ├── examples/
 │   └── gachi_formalization.lean  # 「〜がち」形式化のサンプル
@@ -156,7 +160,7 @@ GitHub リポジトリの **Settings → Pages → Source** は **GitHub Actions
 
 ## 品質チェック
 
-- `quarto render` が成功すること（全14章 + パート + トップページ + 404ページ）
+- `quarto render` が成功すること（全14章 + パート + トップページ + 用語集 + 参考文献 + 404ページ）
 - 生成 HTML 内のローカルリンクに切れがないこと
 - `examples/gachi_formalization.lean` が Lean 4.36 でコンパイルできること
 

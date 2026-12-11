@@ -76,6 +76,11 @@ Lean 4 の環境構築がまだの方は、先に [インストールと準備](
 | 応用編 | [macOS での実行](13-macos-setup.qmd) | 形式化ファイルを手元でビルドする |
 | 応用編 | [Quarto Editor PE で書く](14-editor-integration.qmd) | 構文ハイライトとデスクトップ版の型チェック |
 
+## リファレンス {#sec-reference}
+
+- [用語集](glossary.qmd) — 章をまたいで使う用語を分類順に整理
+- [参考文献](references.qmd) — 公式ドキュメント・教材・コミュニティへのリンク
+
 ## 動作環境 {#sec-requirements}
 
 - **閲覧**: モダンブラウザなら追加の準備は不要です。
