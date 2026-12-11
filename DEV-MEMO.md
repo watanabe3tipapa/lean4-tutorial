@@ -136,12 +136,12 @@ format:
 
 `.github/workflows/publish.yml`:
 
-1. `actions/checkout@v4`
-2. `quarto-dev/quarto-actions/setup@v2`
+1. `actions/checkout@v5`
+2. `quarto-dev/quarto-actions/setup@v2`（`version: 1.11.9` に固定）
 3. `quarto render`
 4. `python3 scripts/check_links.py`（ローカルリンク検査）
-5. `actions/upload-pages-artifact@v3`（`./_site`）
-6. `actions/deploy-pages@v4`
+5. `actions/upload-pages-artifact@v5`（`./_site`）
+6. `actions/deploy-pages@v5`
 
 - トリガー: `main` への push と `workflow_dispatch`
 - 権限: `contents: read` / `pages: write` / `id-token: write`
@@ -336,8 +336,9 @@ lean gachi_formalization.lean
   - 言語切替 UI の設計が必要。
 - [ ] **演習問題の自動テスト化**
   - `10-exercises.qmd` の解答を `examples/exercises/` に切り出し、CI でコンパイル。
-- [ ] **Quarto バージョンの固定**
-  - CI の `quarto-actions/setup` でバージョンをピン留めし、意図しない破壊的変更を防ぐ。
+- [x] **Quarto バージョンの固定**
+  - CI の `quarto-actions/setup` に `version: 1.11.9` を指定した。
+  - `checkout` / `upload-pages-artifact` / `deploy-pages` も Node 24 対応のメジャーへ更新した。
 - [x] **OGP / SEO の整備**
   - OGP / Twitter Card、canonical、favicon、404、各ページの `description` を追加。
   - `robots.txt` とサイトマップは Quarto が自動生成する。
