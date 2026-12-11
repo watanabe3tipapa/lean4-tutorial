@@ -2,10 +2,33 @@
 
 [日本語](./README.md) | **English**
 
+[![Quarto](https://img.shields.io/badge/Quarto-1.11.9-75AADB)](https://quarto.org/)
+[![Lean 4](https://img.shields.io/badge/Lean_4-4.36.0-0B5FFF)](https://lean-lang.org/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-live-222222)](https://watanabe3tipapa.github.io/lean4-tutorial/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 A Lean 4 tutorial site for people who are not confident with mathematics.
 Built with [Quarto](https://quarto.org/) and published on GitHub Pages.
 
 Lean 4 is a dependently typed language that lets you write programs and mathematical proofs in a single language. This site walks you through the ideas behind types and terms, up to tactics, without assuming any background in mathematics.
+
+## Tech stack
+
+| Category | Technology | Version / Notes |
+|----------|------------|-----------------|
+| Static site generator | [Quarto](https://quarto.org/) | 1.11.9 |
+| Authoring | Markdown / QMD | — |
+| Code examples | [Lean 4](https://lean-lang.org/) | 4.36.0 |
+| Build tool | Lake | 5.0.0 |
+| Toolchain management | elan | 4.5.0 |
+| Styling | SCSS (Cosmo theme + `custom.scss`) | — |
+| Diagrams | Mermaid | Bundled with Quarto |
+| Syntax highlighting | KDE syntax XML | `syntax/lean.xml` |
+| Hosting | GitHub Pages | — |
+| CI / CD | GitHub Actions | `.github/workflows/publish.yml` |
+| License | MIT | [LICENSE](./LICENSE) |
+
+Versions reflect the verification environment as of 2026-12-11 (macOS / Apple Silicon). GitHub Actions installs Quarto through `quarto-actions/setup`.
 
 ## What you will learn
 

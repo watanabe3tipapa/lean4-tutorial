@@ -2,10 +2,33 @@
 
 **日本語** | [English](./README.en.md)
 
+[![Quarto](https://img.shields.io/badge/Quarto-1.11.9-75AADB)](https://quarto.org/)
+[![Lean 4](https://img.shields.io/badge/Lean_4-4.36.0-0B5FFF)](https://lean-lang.org/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-live-222222)](https://watanabe3tipapa.github.io/lean4-tutorial/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 数学に明るくない方のための Lean 4 入門サイトです。
 [Quarto](https://quarto.org/) で構築し、GitHub Pages で公開します。
 
 Lean 4 は「プログラムを書くこと」と「数学的な証明を行うこと」をひとつの言語で実現する、依存型理論に基づく言語です。このサイトでは、型や項の考え方からタクティクまでを、数学の予備知識なしで順を追って学べるようにまとめています。
+
+## 技術スタック
+
+| 分類 | 技術 | バージョン / 備考 |
+|------|------|-------------------|
+| 静的サイト生成 | [Quarto](https://quarto.org/) | 1.11.9 |
+| 記述 | Markdown / QMD | — |
+| コード例 | [Lean 4](https://lean-lang.org/) | 4.36.0 |
+| ビルド | Lake | 5.0.0 |
+| ツールチェーン管理 | elan | 4.5.0 |
+| スタイル | SCSS（Cosmo テーマ + `custom.scss`） | — |
+| 図表 | Mermaid | Quarto 同梱 |
+| シンタックスハイライト | KDE syntax XML | `syntax/lean.xml` |
+| ホスティング | GitHub Pages | — |
+| CI / CD | GitHub Actions | `.github/workflows/publish.yml` |
+| ライセンス | MIT | [LICENSE](./LICENSE) |
+
+バージョンは 2026-12-11 時点の検証環境（macOS / Apple Silicon）によるものです。GitHub Actions の Quarto は `quarto-actions/setup` で導入しています。
 
 ## このサイトで学べること
 

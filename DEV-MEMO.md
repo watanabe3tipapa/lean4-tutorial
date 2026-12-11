@@ -15,7 +15,7 @@ Lean 4 入門サイト（Quarto）の開発・公開・検証メモ。
 |------|------|
 | 目的 | 数学に明るくない人向けの Lean 4 入門サイト |
 | 構成 | 全14章 + 6パート + トップページ |
-| ビルド | Quarto 1.9.37（website） |
+| ビルド | Quarto 1.11.9（website） |
 | 公開 | GitHub Pages（GitHub Actions） |
 | Lean | Lean 4.36.0 / Lake 5.0.0 / elan 4.5.0 |
 | スコープ | Lean 4 本体のみ。Mathlib は原則対象外 |
@@ -150,6 +150,14 @@ format:
 - **Description:** 数学に明るくない方のための Lean 4 入門サイト。Quarto 製、GitHub Pages で公開。
 - **Website:** <https://watanabe3tipapa.github.io/lean4-tutorial/>
 - **Topics:** `lean4` `lean` `theorem-proving` `interactive-theorem-proving` `dependent-types` `formal-verification` `functional-programming` `proof-assistant` `tactics` `curry-howard` `mathematics` `programming-language` `tutorial` `japanese` `quarto` `github-pages` `static-site` `education`
+
+### 3.8 README のバッジと技術スタック
+
+`README.md` / `README.en.md` の冒頭に shields.io バッジを配置し、技術スタック表を追加した。
+
+- バッジ: Quarto 1.11.9 / Lean 4.36.0 / GitHub Pages / MIT License
+- 表: 静的サイト生成、Lean、Lake、elan、SCSS、Mermaid、シンタックスハイライト、ホスティング、CI/CD、ライセンス
+- バージョンは 2026-12-11 時点の検証環境。CI の Quarto は `quarto-actions/setup` で導入している。
 
 ---
 
@@ -372,3 +380,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' -L https://watanabe3tipapa.github.io/l
 |------|------|
 | 2026-12-11 | 初版作成。サイト構成、公開設定、精査履歴、検証結果、残作業を記録。 |
 | 2026-12-11 | MIT License を追加。GitHub の About / Topics を設定。 |
+| 2026-12-11 | README に技術スタックのバッジとバージョン表を追加。 |
