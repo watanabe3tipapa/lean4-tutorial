@@ -6,6 +6,7 @@
 [![Lean 4](https://img.shields.io/badge/Lean_4-4.36.0-0B5FFF)](https://lean-lang.org/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-live-222222)](https://watanabe3tipapa.github.io/lean4-tutorial/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/watanabe3tipapa/lean4-tutorial?label=release&color=blue)](https://github.com/watanabe3tipapa/lean4-tutorial/releases)
 
 A Lean 4 tutorial site for people who are not confident with mathematics.
 Built with [Quarto](https://quarto.org/) and published on GitHub Pages.
@@ -26,6 +27,7 @@ Lean 4 is a dependently typed language that lets you write programs and mathemat
 | Syntax highlighting | KDE syntax XML | `syntax/lean.xml` |
 | Hosting | GitHub Pages | — |
 | CI / CD | GitHub Actions | `.github/workflows/publish.yml` |
+| Site version | v1.0.0 | [Release](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0) |
 | License | MIT | [LICENSE](./LICENSE) |
 
 Versions reflect the verification environment as of 2026-12-11 (macOS / Apple Silicon). GitHub Actions installs Quarto through `quarto-actions/setup`.

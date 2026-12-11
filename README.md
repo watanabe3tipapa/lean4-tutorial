@@ -6,6 +6,7 @@
 [![Lean 4](https://img.shields.io/badge/Lean_4-4.36.0-0B5FFF)](https://lean-lang.org/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-live-222222)](https://watanabe3tipapa.github.io/lean4-tutorial/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/watanabe3tipapa/lean4-tutorial?label=release&color=blue)](https://github.com/watanabe3tipapa/lean4-tutorial/releases)
 
 数学に明るくない方のための Lean 4 入門サイトです。
 [Quarto](https://quarto.org/) で構築し、GitHub Pages で公開します。
@@ -26,6 +27,7 @@ Lean 4 は「プログラムを書くこと」と「数学的な証明を行う�
 | シンタックスハイライト | KDE syntax XML | `syntax/lean.xml` |
 | ホスティング | GitHub Pages | — |
 | CI / CD | GitHub Actions | `.github/workflows/publish.yml` |
+| サイトバージョン | v1.0.0 | [リリース](https://github.com/watanabe3tipapa/lean4-tutorial/releases/tag/v1.0.0) |
 | ライセンス | MIT | [LICENSE](./LICENSE) |
 
 バージョンは 2026-12-11 時点の検証環境（macOS / Apple Silicon）によるものです。GitHub Actions の Quarto は `quarto-actions/setup` で導入しています。

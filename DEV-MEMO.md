@@ -155,9 +155,16 @@ format:
 
 `README.md` / `README.en.md` の冒頭に shields.io バッジを配置し、技術スタック表を追加した。
 
-- バッジ: Quarto 1.11.9 / Lean 4.36.0 / GitHub Pages / MIT License
-- 表: 静的サイト生成、Lean、Lake、elan、SCSS、Mermaid、シンタックスハイライト、ホスティング、CI/CD、ライセンス
+- バッジ: Quarto 1.11.9 / Lean 4.36.0 / GitHub Pages / MIT License / Release
+- 表: 静的サイト生成、Lean、Lake、elan、SCSS、Mermaid、シンタックスハイライト、ホスティング、CI/CD、サイトバージョン、ライセンス
 - バージョンは 2026-12-11 時点の検証環境。CI の Quarto は `quarto-actions/setup` で導入している。
+
+### 3.9 バージョンとタグ
+
+- 初回公開バージョンを **v1.0.0** とする。
+- annotated tag `v1.0.0` を作成し、GitHub Releases で公開する。
+- README には release バッジとサイトバージョン行を追加している。
+- 以降の更新は SemVer（`v1.1.0`、`v1.0.1` など）でタグを打つ。
 
 ---
 
@@ -381,3 +388,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' -L https://watanabe3tipapa.github.io/l
 | 2026-12-11 | 初版作成。サイト構成、公開設定、精査履歴、検証結果、残作業を記録。 |
 | 2026-12-11 | MIT License を追加。GitHub の About / Topics を設定。 |
 | 2026-12-11 | README に技術スタックのバッジとバージョン表を追加。 |
+| 2026-12-11 | `v1.0.0` タグと GitHub Release を作成。README に release バッジを追加。 |
